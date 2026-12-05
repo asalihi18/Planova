@@ -1,13 +1,10 @@
 """Datenbank-Grundlagen: Basisklasse für Modelle, Verbindung und Session."""
-import os
 from collections.abc import Iterator
-from pathlib import Path
 
-from dotenv import load_dotenv
 from sqlalchemy import Column, MetaData, Table, Uuid, create_engine
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
-load_dotenv(Path(__file__).resolve().parents[1] / ".env")
+from app.config import get_settings
 
 # Einheitliche Namen für Indizes und Constraints, damit Migrationen stabil bleiben
 NAMING = {
@@ -27,7 +24,7 @@ class Base(DeclarativeBase):
 # sie steht hier nur, damit unsere Tabellen per Fremdschlüssel darauf verweisen können.
 auth_users = Table("users", Base.metadata, Column("id", Uuid, primary_key=True), schema="auth")
 
-engine = create_engine(os.environ["DATABASE_URL"], pool_pre_ping=True)
+engine = create_engine(get_settings().database_url, pool_pre_ping=True)
 SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
 
 

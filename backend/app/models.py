@@ -25,7 +25,7 @@ from sqlalchemy import (
     text,
 )
 from sqlalchemy.dialects.postgresql import ARRAY
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db import Base
 
@@ -139,6 +139,15 @@ class Task(IdMixin, OwnedMixin, TimestampMixin, Base):
     done: Mapped[bool] = mapped_column(Boolean, server_default=FALSE)
     done_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     position: Mapped[int] = mapped_column(Integer, server_default=text("0"))
+
+    # lazy="raise": Beziehungen müssen bewusst mitgeladen werden (selectinload), sonst Fehler
+    course: Mapped["Course | None"] = relationship(lazy="raise")
+    subtasks: Mapped[list["Subtask"]] = relationship(
+        order_by=lambda: (Subtask.position, Subtask.created_at),
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+        lazy="raise",
+    )
 
 
 class Subtask(IdMixin, OwnedMixin, Base):

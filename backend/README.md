@@ -6,8 +6,8 @@ FastAPI, SQLAlchemy 2 und Alembic; Datenbank und Login über Supabase (PostgreSQ
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate   # im Ordner Planova
-pip install -r backend/requirements.txt
-cp backend/.env.example backend/.env                 # danach Passwort eintragen
+pip install -r backend/requirements-dev.txt         # inkl. Test-Werkzeuge
+cp backend/.env.example backend/.env                 # danach Passwort und DEV_USER_ID eintragen
 ```
 
 ## Starten
@@ -19,6 +19,42 @@ uvicorn app.main:app --reload
 
 - http://localhost:8000/health → prüft API und Datenbank
 - http://localhost:8000/docs → alle Endpunkte zum Ausprobieren
+
+### Anmeldung (vorläufig)
+
+Bis der Login fertig ist, gehören alle Anfragen dem Entwicklungs-Nutzer aus `DEV_USER_ID`
+(`dev@planova.local` in Supabase → Authentication → Users). Mit `APP_ENV=production` ist das
+abgeschaltet und jede Anfrage bekommt `401`. Löscht man den Nutzer in Supabase, verschwinden auch seine Daten.
+
+## Aufgaben-API
+
+| Methode | Pfad | Zweck |
+|---|---|---|
+| GET | `/tasks` | Liste. Filter: `view` (all · today · week · overdue), `status` (open · done · all), `priority` (mehrfach), `course_id`, `q` |
+| GET | `/tasks/counts` | Zahlen für die Reiter (offen: alle, heute, Woche, überfällig, hohe Priorität) |
+| POST | `/tasks` | Anlegen, optional mit `subtasks: ["…"]` |
+| GET · PATCH · DELETE | `/tasks/{id}` | Lesen, teilweise ändern (`null` löscht einen Wert), löschen |
+| POST | `/tasks/{id}/complete` · `/reopen` | Erledigen bzw. wieder öffnen |
+| POST | `/tasks/{id}/subtasks` | Unteraufgabe hinzufügen |
+| PATCH · DELETE | `/tasks/{id}/subtasks/{sid}` | Unteraufgabe ändern (`done`, `title`, `position`) oder löschen |
+
+- **Heute** enthält auch Überfälliges; Tages- und Wochengrenzen gelten in der Zeitzone aus dem Profil (Woche Mo–So).
+- Zeitangaben immer mit Zeitzone schicken, z. B. `2026-12-04T18:00:00+01:00`.
+- **Wiederholungen** als iCal-Regel, z. B. `FREQ=WEEKLY;BYDAY=MO`. Beim Erledigen entsteht die nächste Aufgabe
+  (gleiche Uhrzeit, Unteraufgaben wieder offen); die Regel wandert auf die neue Aufgabe.
+- Kurs und Thema müssen dem eigenen Konto gehören, sonst `422`. Fremde Aufgaben liefern `404`.
+
+Aufbau: `routers/` (HTTP) → `services/` (Logik) → `repositories/` (Datenbank), Formate in `schemas/`.
+
+## Tests
+
+```bash
+cd backend
+pytest
+```
+
+Die Tests laufen gegen die Supabase-Datenbank, jeder in einer eigenen Transaktion, die danach
+zurückgerollt wird. Es bleibt nichts zurück. „Jetzt“ ist in den Tests fest auf Fr 4.12.2026, 11:50 Uhr gesetzt.
 
 ## Datenbank ändern
 

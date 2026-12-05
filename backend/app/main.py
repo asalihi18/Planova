@@ -1,15 +1,28 @@
 """Einstiegspunkt der Planova-API. Start: uvicorn app.main:app --reload"""
 from fastapi import Depends, FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+from app.config import get_settings
 from app.db import get_db
+from app.errors import register_error_handlers
+from app.routers import tasks
 
-app = FastAPI(title="Planova API", version="0.1.0")
+app = FastAPI(title="Planova API", version="0.2.0")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=get_settings().cors_origins,   # Frontend (Vite) darf zugreifen
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+register_error_handlers(app)
+app.include_router(tasks.router)
 
 
-@app.get("/health")
+@app.get("/health", tags=["System"])
 def health(db: Session = Depends(get_db)) -> dict[str, str]:
-    """Prüft, ob die API läuft und die Datenbank erreichbar ist."""
     db.execute(text("select 1"))
     return {"status": "ok", "database": "ok"}
