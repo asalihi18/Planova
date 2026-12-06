@@ -1,0 +1,30 @@
+# Planova
+
+Studien-Organizer: Aufgaben, Kalender, Lernen, Notizen und Routinen an einem Ort.
+
+| Ordner | Inhalt |
+|---|---|
+| [`backend/`](backend/README.md) | FastAPI, SQLAlchemy, Alembic · Datenbank bei Supabase (EU) |
+| [`frontend/`](frontend/README.md) | React, TypeScript, Vite, TanStack Query |
+
+## Lokal starten (zwei Terminals)
+
+```bash
+# 1 · Backend
+source .venv/bin/activate
+cd backend && uvicorn app.main:app --reload
+```
+
+```bash
+# 2 · Frontend
+cd frontend && npm run dev
+```
+
+Dann http://localhost:5173 öffnen.
+
+## Stand
+
+- ✅ Datenbankschema für alle Bereiche
+- ✅ Aufgaben: API mit Tests und Oberfläche (Liste, Filter, Detail, Unteraufgaben, Wiederholungen, Dunkelmodus)
+- ⏳ Login über Supabase (bis dahin fester Entwicklungs-Nutzer)
+- ⏳ Heute, Kalender, Lernen, Notizen, Routinen

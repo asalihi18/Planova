@@ -44,6 +44,8 @@ abgeschaltet und jede Anfrage bekommt `401`. Löscht man den Nutzer in Supabase,
   (gleiche Uhrzeit, Unteraufgaben wieder offen); die Regel wandert auf die neue Aufgabe.
 - Kurs und Thema müssen dem eigenen Konto gehören, sonst `422`. Fremde Aufgaben liefern `404`.
 
+Außerdem: `GET /courses` (eigene Kurse, Filter `status`) und `GET /me` (eigenes Profil), vorerst nur lesend.
+
 Aufbau: `routers/` (HTTP) → `services/` (Logik) → `repositories/` (Datenbank), Formate in `schemas/`.
 
 ## Tests

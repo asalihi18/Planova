@@ -1,0 +1,80 @@
+/* ==========================================================
+   Planova · Design-Tokens (aus Design v2, base.css)
+   Creme · Burgundy · Olive — einfarbig, keine Verläufe
+   ========================================================== */
+:root {
+  /* Creme · Fläche */
+  --cream-50: #F8F1E6; --cream-100: #F0E6D4; --cream-200: #E9DEC9; --sand: #E9DFCB; --line: #E4D9C6;
+  /* Burgundy · Hauptfarbe */
+  --bx-900: #4A1520; --bx-800: #5A1A28; --bx-700: #6A2233; --bx-600: #7A2E40; --bx-300: #B98C94; --bx-100: #F0D5D8;
+  /* Olive · Akzent */
+  --ol-900: #4A4D2A; --ol-700: #7B7C4B; --ol-600: #8B8D58; --ol-400: #B5B88A; --ol-100: #E1E4D0;
+  /* Text */
+  --ink: #2B1519; --muted: #6E5A57; --white: #FFFFFF;
+
+  /* Semantik (hell) */
+  --bg: var(--cream-50);
+  --bg-sunken: var(--cream-100);
+  --surface: #FFFFFF;
+  --surface-2: #FCF8F1;
+  --border: var(--line);
+  --border-soft: rgba(228, 217, 198, .6);
+  --text: var(--ink);
+  --text-2: var(--muted);
+  --text-3: #8F7C77;
+  --accent: var(--bx-700);
+  --accent-strong: var(--bx-800);
+  --accent-soft: var(--bx-100);
+  --on-accent: #FFFFFF;
+  --track: var(--line);
+  --dim: rgba(43, 21, 25, .38);
+
+  /* Kategorien — ein System, überall gleich */
+  --cat-event: var(--bx-700);
+  --cat-study: var(--ol-600);
+  --cat-task: var(--bx-300);
+  --cat-habit: var(--ol-400);
+
+  /* Kursfarben (Wert in der Datenbank, z. B. "bx-700") */
+  --c-bx-900: var(--bx-900); --c-bx-800: var(--bx-800); --c-bx-700: var(--bx-700);
+  --c-bx-600: var(--bx-600); --c-bx-300: var(--bx-300);
+  --c-ol-900: var(--ol-900); --c-ol-700: var(--ol-700); --c-ol-600: var(--ol-600); --c-ol-400: var(--ol-400);
+
+  /* Priorität — nur als Pill */
+  --prio-high-bg: var(--bx-100); --prio-high-fg: var(--bx-800);
+  --prio-mid-bg: var(--sand);    --prio-mid-fg: var(--muted);
+  --prio-low-bg: var(--ol-100);  --prio-low-fg: var(--ol-900);
+
+  /* Form & Raum — 4-px-Raster */
+  --r-xs: 6px; --r-sm: 10px; --r-md: 14px; --r-lg: 20px; --r-xl: 24px; --r-full: 999px;
+  --shadow-1: 0 1px 2px rgba(74, 21, 32, .05), 0 0 0 1px var(--border-soft);
+  --shadow-2: 0 1px 2px rgba(74, 21, 32, .04), 0 8px 24px rgba(74, 21, 32, .07);
+  --shadow-3: 0 12px 32px rgba(74, 21, 32, .18);
+  --focus-ring: 0 0 0 2px var(--bg), 0 0 0 4px color-mix(in srgb, var(--accent) 55%, transparent);
+
+  --serif: "Playfair Display", Georgia, serif;
+  --sans: "Inter Tight Variable", "Inter Tight", -apple-system, system-ui, sans-serif;
+
+  color-scheme: light;
+}
+
+.theme-dark {
+  --bg: #2B1519; --bg-sunken: #241115;
+  --surface: #361C21; --surface-2: #3E2228;
+  --border: rgba(240, 230, 212, .10); --border-soft: rgba(240, 230, 212, .07);
+  --text: var(--cream-50); --text-2: #C9B9AE; --text-3: #9C8781;
+  --accent: #D9A9B1; --accent-strong: var(--bx-100); --accent-soft: rgba(185, 140, 148, .18);
+  --on-accent: var(--ink);
+  --track: rgba(240, 230, 212, .12);
+  --dim: rgba(0, 0, 0, .55);
+  --cat-event: #C98C98; --cat-task: var(--bx-300);
+  --c-bx-900: #C98C98; --c-bx-800: #C98C98; --c-bx-700: #C98C98; --c-bx-600: #C98C98;
+  --prio-high-bg: rgba(185, 140, 148, .22); --prio-high-fg: var(--bx-100);
+  --prio-mid-bg: rgba(233, 223, 203, .12);  --prio-mid-fg: var(--cream-200);
+  --prio-low-bg: rgba(181, 184, 138, .18);  --prio-low-fg: var(--ol-100);
+  --shadow-1: 0 0 0 1px var(--border-soft);
+  --shadow-2: 0 0 0 1px var(--border-soft), 0 8px 24px rgba(0, 0, 0, .25);
+  --shadow-3: 0 0 0 1px var(--border-soft), 0 16px 40px rgba(0, 0, 0, .45);
+
+  color-scheme: dark;
+}

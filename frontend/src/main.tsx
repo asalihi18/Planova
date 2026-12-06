@@ -1,0 +1,51 @@
+import '@fontsource-variable/inter-tight'
+import '@fontsource/playfair-display/600.css'
+import '@fontsource/playfair-display/700.css'
+import './styles/tokens.css'
+import './styles/base.css'
+import './styles/layout.css'
+import './styles/tasks.css'
+
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import { createBrowserRouter, Navigate, RouterProvider } from 'react-router'
+
+import { ApiError } from './api/client'
+import { AppLayout } from './components/AppLayout'
+import { ComingSoon } from './components/ComingSoon'
+import { TasksPage } from './features/tasks/TasksPage'
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 30_000,
+      // 4xx-Fehler nicht wiederholen, Netzwerkfehler zweimal
+      retry: (count, err) => !(err instanceof ApiError && err.status >= 400 && err.status < 500) && count < 2,
+    },
+  },
+})
+
+const router = createBrowserRouter([
+  {
+    element: <AppLayout />,
+    children: [
+      { index: true, element: <Navigate to="/aufgaben" replace /> },
+      { path: 'aufgaben', element: <TasksPage /> },
+      { path: 'heute', element: <ComingSoon title="Heute" icon="home" /> },
+      { path: 'kalender', element: <ComingSoon title="Kalender" icon="cal" /> },
+      { path: 'lernen', element: <ComingSoon title="Lernen" icon="learn" /> },
+      { path: 'notizen', element: <ComingSoon title="Notizen" icon="notes" /> },
+      { path: 'routinen', element: <ComingSoon title="Routinen" icon="flame" /> },
+      { path: '*', element: <Navigate to="/aufgaben" replace /> },
+    ],
+  },
+])
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <QueryClientProvider client={queryClient}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>
+  </StrictMode>,
+)

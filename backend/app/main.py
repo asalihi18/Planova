@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 from app.config import get_settings
 from app.db import get_db
 from app.errors import register_error_handlers
-from app.routers import tasks
+from app.routers import common, tasks
 
 app = FastAPI(title="Planova API", version="0.2.0")
 
@@ -20,6 +20,7 @@ app.add_middleware(
 )
 register_error_handlers(app)
 app.include_router(tasks.router)
+app.include_router(common.router)
 
 
 @app.get("/health", tags=["System"])
