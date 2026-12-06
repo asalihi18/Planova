@@ -1,6 +1,5 @@
 """Einstellungen aus backend/.env (bzw. Umgebungsvariablen)."""
 import os
-import uuid
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
@@ -13,22 +12,24 @@ load_dotenv(Path(__file__).resolve().parents[1] / ".env")
 @dataclass(frozen=True)
 class Settings:
     database_url: str
-    app_env: str                      # development | production
-    dev_user_id: uuid.UUID | None     # nur lokal: fester Nutzer, solange es keinen Login gibt
+    supabase_url: str                 # https://<projekt>.supabase.co
     cors_origins: list[str]
 
     @property
-    def is_production(self) -> bool:
-        return self.app_env == "production"
+    def jwt_issuer(self) -> str:
+        return f"{self.supabase_url}/auth/v1"
+
+    @property
+    def jwks_url(self) -> str:
+        """Öffentliche Schlüssel, mit denen Supabase die Login-Tokens signiert."""
+        return f"{self.supabase_url}/auth/v1/.well-known/jwks.json"
 
 
 @lru_cache
 def get_settings() -> Settings:
-    dev_user = os.environ.get("DEV_USER_ID", "").strip()
     origins = os.environ.get("CORS_ORIGINS", "http://localhost:5173")
     return Settings(
         database_url=os.environ["DATABASE_URL"],
-        app_env=os.environ.get("APP_ENV", "development").strip().lower(),
-        dev_user_id=uuid.UUID(dev_user) if dev_user else None,
+        supabase_url=os.environ["SUPABASE_URL"].strip().rstrip("/"),
         cors_origins=[o.strip() for o in origins.split(",") if o.strip()],
     )

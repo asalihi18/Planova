@@ -26,5 +26,5 @@ Dann http://localhost:5173 öffnen.
 
 - ✅ Datenbankschema für alle Bereiche
 - ✅ Aufgaben: API mit Tests und Oberfläche (Liste, Filter, Detail, Unteraufgaben, Wiederholungen, Dunkelmodus)
-- ⏳ Login über Supabase (bis dahin fester Entwicklungs-Nutzer)
+- ✅ Login über Supabase (Registrieren, Anmelden, E-Mail-Link, Passwort zurücksetzen)
 - ⏳ Heute, Kalender, Lernen, Notizen, Routinen

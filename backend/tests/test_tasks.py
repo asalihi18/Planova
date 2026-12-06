@@ -1,8 +1,6 @@
 """Tests der Aufgaben-API. Heute = Fr 4.12.2026, Woche = Mo 30.11. bis So 6.12."""
 import uuid
 
-from app.config import Settings, get_settings
-from app.main import app
 from tests.conftest import local
 
 
@@ -220,25 +218,3 @@ def test_users_cannot_see_each_other(api):
     assert api.client.delete(f"/tasks/{t['id']}").status_code == 404
     api.as_user(api.user_a)
     assert titles(api.client.get("/tasks")) == ["Privat"]
-
-
-# ---------- Anmeldung ----------
-
-def _settings(**kw) -> Settings:
-    base = dict(database_url="-", app_env="development", dev_user_id=None, cors_origins=[])
-    return Settings(**(base | kw))
-
-
-def test_requires_login_without_dev_user(api):
-    from app.auth import get_current_user_id
-
-    del app.dependency_overrides[get_current_user_id]
-    app.dependency_overrides[get_settings] = lambda: _settings()
-    r = api.client.get("/tasks")
-    assert r.status_code == 401 and r.headers["www-authenticate"] == "Bearer"
-
-    app.dependency_overrides[get_settings] = lambda: _settings(app_env="production", dev_user_id=api.user_a)
-    assert api.client.get("/tasks").status_code == 401
-
-    app.dependency_overrides[get_settings] = lambda: _settings(dev_user_id=api.user_a)
-    assert api.client.get("/tasks").status_code == 200

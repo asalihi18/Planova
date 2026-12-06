@@ -6,7 +6,8 @@ React 19, TypeScript und Vite; Daten über TanStack Query vom FastAPI-Backend.
 
 ```bash
 cd frontend
-npm install        # nur beim ersten Mal
+npm install                  # nur beim ersten Mal
+cp .env.example .env.local   # nur beim ersten Mal, dann Publishable Key eintragen
 npm run dev
 ```
 
@@ -28,10 +29,24 @@ src/
   main.tsx              Router, Query-Client, Schriften und Styles
   styles/               tokens.css (Farben aus dem Design, hell/dunkel), base.css, layout.css, tasks.css
   api/                  client.ts (fetch + Fehler), types.ts, queries.ts (alle Hooks)
+  auth/                 Sitzung (AuthProvider, useAuth) und Schutz der Seiten
   components/           Seitenleiste, Icons, Platzhalter
+  features/auth/        Anmelden, Registrieren, Passwort vergessen/neu, Datenschutz
   features/tasks/       Aufgaben-Seite: Tabelle, Detail-Panel, Dialog, Gruppierung
   lib/                  Datumsformate, Beschriftungen, Dunkelmodus
 ```
+
+## Anmeldung
+
+Über Supabase Auth (`@supabase/supabase-js`): E-Mail und Passwort, Anmelde-Link per E-Mail,
+Passwort zurücksetzen. Die Sitzung bleibt im Browser gespeichert und wird automatisch erneuert;
+jede API-Anfrage schickt das Token mit (`src/api/client.ts`). Ohne Anmeldung leitet die App zu `/anmelden`.
+
+Einmalig im Supabase-Dashboard → **Authentication → URL Configuration**:
+- **Site URL:** `http://localhost:5173`
+- **Redirect URLs:** `http://localhost:5173/**`
+
+Sonst führen die Links aus Bestätigungs- und Passwort-Mails ins Leere.
 
 ## Bedienung
 

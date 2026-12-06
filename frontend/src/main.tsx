@@ -5,6 +5,7 @@ import './styles/tokens.css'
 import './styles/base.css'
 import './styles/layout.css'
 import './styles/tasks.css'
+import './styles/auth.css'
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { StrictMode } from 'react'
@@ -12,9 +13,18 @@ import { createRoot } from 'react-dom/client'
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router'
 
 import { ApiError } from './api/client'
+import { AuthProvider } from './auth/AuthProvider'
+import { GuestOnly, RequireAuth } from './auth/RequireAuth'
 import { AppLayout } from './components/AppLayout'
 import { ComingSoon } from './components/ComingSoon'
+import { SetupHint } from './components/SetupHint'
+import { ForgotPasswordPage } from './features/auth/ForgotPasswordPage'
+import { LoginPage } from './features/auth/LoginPage'
+import { NewPasswordPage } from './features/auth/NewPasswordPage'
+import { PrivacyPage } from './features/auth/PrivacyPage'
+import { RegisterPage } from './features/auth/RegisterPage'
 import { TasksPage } from './features/tasks/TasksPage'
+import { supabaseConfigured } from './lib/supabase'
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -27,8 +37,13 @@ const queryClient = new QueryClient({
 })
 
 const router = createBrowserRouter([
+  { path: 'anmelden', element: <GuestOnly><LoginPage /></GuestOnly> },
+  { path: 'registrieren', element: <GuestOnly><RegisterPage /></GuestOnly> },
+  { path: 'passwort-vergessen', element: <GuestOnly><ForgotPasswordPage /></GuestOnly> },
+  { path: 'passwort-neu', element: <NewPasswordPage /> },
+  { path: 'datenschutz', element: <PrivacyPage /> },
   {
-    element: <AppLayout />,
+    element: <RequireAuth><AppLayout /></RequireAuth>,
     children: [
       { index: true, element: <Navigate to="/aufgaben" replace /> },
       { path: 'aufgaben', element: <TasksPage /> },
@@ -44,8 +59,14 @@ const router = createBrowserRouter([
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
-    </QueryClientProvider>
+    {supabaseConfigured ? (
+      <QueryClientProvider client={queryClient}>
+        <AuthProvider>
+          <RouterProvider router={router} />
+        </AuthProvider>
+      </QueryClientProvider>
+    ) : (
+      <SetupHint />
+    )}
   </StrictMode>,
 )

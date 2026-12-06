@@ -1,4 +1,5 @@
-/** Kleiner fetch-Wrapper: JSON hin und her, verständliche Fehler. */
+/** Kleiner fetch-Wrapper: JSON hin und her, Login-Token, verständliche Fehler. */
+import { supabase } from '../lib/supabase'
 
 export class ApiError extends Error {
   status: number
@@ -53,17 +54,27 @@ export async function api<T>(
   path: string,
   options: { body?: unknown; query?: Query; signal?: AbortSignal } = {},
 ): Promise<T> {
+  // getSession() erneuert ein abgelaufenes Token automatisch
+  const { data } = await supabase.auth.getSession()
+  const headers: Record<string, string> = {}
+  if (data.session) headers.Authorization = `Bearer ${data.session.access_token}`
+  if (options.body !== undefined) headers['Content-Type'] = 'application/json'
+
   let res: Response
   try {
     res = await fetch(buildUrl(path, options.query), {
       method,
-      headers: options.body !== undefined ? { 'Content-Type': 'application/json' } : undefined,
+      headers,
       body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
       signal: options.signal,
     })
   } catch (err) {
     if ((err as Error).name === 'AbortError') throw err
     throw new ApiError(0, 'Server nicht erreichbar')
+  }
+  if (res.status === 401 && data.session) {
+    // Token wird vom Server nicht mehr akzeptiert → abmelden, Login-Seite erscheint
+    await supabase.auth.signOut({ scope: 'local' })
   }
   if (!res.ok) throw await parseError(res)
   if (res.status === 204) return undefined as T

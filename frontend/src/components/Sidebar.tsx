@@ -2,6 +2,7 @@ import { type FormEvent, useEffect, useState } from 'react'
 import { Link, NavLink, useNavigate, useSearchParams } from 'react-router'
 
 import { useCourses, useMe, useTaskCounts } from '../api/queries'
+import { useAuth } from '../auth/useAuth'
 import { courseColor } from '../lib/labels'
 import { useTheme } from '../lib/theme'
 import { Icon, type IconName, Star } from './Icon'
@@ -19,10 +20,11 @@ export function Sidebar() {
   const { data: counts } = useTaskCounts()
   const { data: courses } = useCourses()
   const { data: me } = useMe()
+  const { session, signOut } = useAuth()
   const { dark, toggle } = useTheme()
   const [params] = useSearchParams()
 
-  const name = me?.display_name || 'Planova'
+  const name = me?.display_name || session?.user.email?.split('@')[0] || ' '
   const sub = [me?.study_program, me?.semester_no ? `${me.semester_no}. Semester` : null].filter(Boolean).join(' · ')
 
   return (
@@ -72,10 +74,13 @@ export function Sidebar() {
         </button>
         <div className="me">
           <div className="avatar">{name.charAt(0).toUpperCase()}</div>
-          <div>
+          <div className="who">
             <b>{name}</b>
-            {sub && <span>{sub}</span>}
+            <span>{sub || session?.user.email}</span>
           </div>
+          <button className="logout" onClick={signOut} aria-label="Abmelden" title="Abmelden">
+            <Icon name="logout" size={18} />
+          </button>
         </div>
       </div>
     </aside>

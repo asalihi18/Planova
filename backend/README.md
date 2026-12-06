@@ -7,7 +7,7 @@ FastAPI, SQLAlchemy 2 und Alembic; Datenbank und Login über Supabase (PostgreSQ
 ```bash
 python3 -m venv .venv && source .venv/bin/activate   # im Ordner Planova
 pip install -r backend/requirements-dev.txt         # inkl. Test-Werkzeuge
-cp backend/.env.example backend/.env                 # danach Passwort und DEV_USER_ID eintragen
+cp backend/.env.example backend/.env                 # danach Passwort und SUPABASE_URL eintragen
 ```
 
 ## Starten
@@ -20,11 +20,15 @@ uvicorn app.main:app --reload
 - http://localhost:8000/health → prüft API und Datenbank
 - http://localhost:8000/docs → alle Endpunkte zum Ausprobieren
 
-### Anmeldung (vorläufig)
+### Anmeldung
 
-Bis der Login fertig ist, gehören alle Anfragen dem Entwicklungs-Nutzer aus `DEV_USER_ID`
-(`dev@planova.local` in Supabase → Authentication → Users). Mit `APP_ENV=production` ist das
-abgeschaltet und jede Anfrage bekommt `401`. Löscht man den Nutzer in Supabase, verschwinden auch seine Daten.
+Angemeldet wird im Frontend über Supabase Auth. Jede Anfrage an die API schickt das Zugangs-Token mit
+(`Authorization: Bearer …`). Das Backend prüft die Signatur mit dem öffentlichen Schlüssel des
+Projekts (`SUPABASE_URL/auth/v1/.well-known/jwks.json`, ES256), außerdem Ablaufzeit, Aussteller und
+Zielgruppe. Ein geheimer Schlüssel wird dafür nicht gebraucht. Ohne gültiges Token antwortet die API mit `401`.
+
+In `/docs` kann man über **Authorize** ein Token eintragen, z. B. aus dem Browser
+(Entwicklertools → Application → Local Storage → `sb-…-auth-token` → `access_token`).
 
 ## Aufgaben-API
 
@@ -56,7 +60,8 @@ pytest
 ```
 
 Die Tests laufen gegen die Supabase-Datenbank, jeder in einer eigenen Transaktion, die danach
-zurückgerollt wird. Es bleibt nichts zurück. „Jetzt“ ist in den Tests fest auf Fr 4.12.2026, 11:50 Uhr gesetzt.
+zurückgerollt wird. Es bleibt nichts zurück. Die Anmeldung wird mit einem
+selbst erzeugten Schlüsselpaar getestet (`tests/test_auth.py`). „Jetzt“ ist in den Tests fest auf Fr 4.12.2026, 11:50 Uhr gesetzt.
 
 ## Datenbank ändern
 
