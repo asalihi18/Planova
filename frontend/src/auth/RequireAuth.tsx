@@ -32,7 +32,7 @@ export function GuestOnly({ children }: { children: ReactNode }) {
   if (recovery) return <Navigate to="/passwort-neu" replace />
   if (session) {
     const next = new URLSearchParams(location.search).get('weiter')
-    return <Navigate to={next?.startsWith('/') && !next.startsWith('//') ? next : '/aufgaben'} replace />
+    return <Navigate to={next?.startsWith('/') && !next.startsWith('//') ? next : '/heute'} replace />
   }
   return children
 }

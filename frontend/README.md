@@ -34,6 +34,7 @@ src/
   features/auth/        Anmelden, Registrieren, Passwort vergessen/neu, Datenschutz
   features/tasks/       Aufgaben-Seite: Tabelle, Detail-Panel, Dialog, Gruppierung
   features/learn/       Lernen: Übersicht, Kursdetail mit Themen, Kurs-Dialog, Lernstand-Balken
+  features/today/       Heute (Startseite): Kennzahlen, Zeitleiste „Dein Tag“, Liste zum Abhaken, Wochenbilanz
   lib/                  Datumsformate, Beschriftungen, Dunkelmodus
 ```
 

@@ -1,0 +1,107 @@
+/* Seite „Heute“ */
+
+.today-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 20px; align-items: start }
+
+/* ---------- Kennzahlen ---------- */
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); padding: 20px 0 }
+.stat { padding: 2px 24px; display: flex; flex-direction: column; gap: 10px; min-width: 0 }
+.stat + .stat { border-left: 1px solid var(--border) }
+.stat .lab { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 500; color: var(--text-2) }
+.stat .lab svg.i { width: 17px; height: 17px; color: var(--text-3) }
+.stat .val { display: flex; align-items: baseline; gap: 6px }
+.stat .val .num { font-size: 34px; font-weight: 600; line-height: 1 }
+.stat .val .u { font-size: 14px; color: var(--text-2) }
+.stat .sub { font-size: 12.5px; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.stat .sub a { color: var(--text); font-weight: 600; text-decoration: none }
+.stat .sub a:hover { text-decoration: underline }
+.stat .sub.warn a { color: var(--accent) }
+.stat .bar { height: 5px; margin-top: 4px }
+
+/* ---------- Zeitleiste ---------- */
+.day .card-h { margin-bottom: 14px }
+.legend { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--text-2) }
+.tl { position: relative; margin-left: 54px }
+.tl-h { position: absolute; left: 0; right: 0; border-top: 1px dashed var(--border); height: 0 }
+.tl-h span { position: absolute; left: -54px; top: -8px; font-size: 11.5px; color: var(--text-3); font-variant-numeric: tabular-nums }
+.tl-now { position: absolute; left: 0; right: 0; border-top: 2px solid var(--accent); z-index: 2; pointer-events: none }
+.tl-now::before { content: ''; position: absolute; left: -4px; top: -5px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent) }
+.tl-now span {
+  position: absolute; left: -58px; top: -11px; background: var(--accent); color: var(--on-accent);
+  font-size: 11px; font-weight: 600; padding: 2px 6px; border-radius: 6px; font-variant-numeric: tabular-nums
+}
+.tl-b {
+  --bc: var(--cat-task);
+  position: absolute; left: 10px; right: 0; height: 38px; z-index: 1;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 14px;
+  border-radius: var(--r-sm); text-align: left; font-size: 13.5px; font-weight: 600; color: var(--text);
+  background: color-mix(in srgb, var(--bc) 14%, var(--surface)); box-shadow: inset 3px 0 0 var(--bc)
+}
+.tl-b:hover { background: color-mix(in srgb, var(--bc) 22%, var(--surface)) }
+.tl-b .ttl { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.tl-b .meta { font-weight: 400 }
+.tl-b .tm { font-size: 12px; font-weight: 500; color: var(--text-2); font-variant-numeric: tabular-nums }
+.tl-b.done { opacity: .55 }
+.tl-b.done .ttl { text-decoration: line-through }
+.tl-b.late .tm { color: var(--accent); font-weight: 600 }
+.tl-empty { position: absolute; left: 10px; right: 0; top: 50%; transform: translateY(-50%); text-align: center; background: var(--surface); padding: 6px 12px; line-height: 1.5 }
+
+/* ---------- Heute erledigen ---------- */
+.today-list .card-h { margin-bottom: 4px }
+.todo { list-style: none; margin: 0; padding: 0 }
+.todo-it { display: flex; align-items: flex-start; gap: 12px; padding: 13px 0; border-top: 1px solid var(--border) }
+.todo-it:first-child { border-top: 0 }
+.todo-it .cb { margin-top: 1px }
+.todo-it .body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px }
+.todo-it .ttl { font-size: 14.5px; font-weight: 500; color: var(--text); text-decoration: none; overflow-wrap: anywhere }
+.todo-it .ttl:hover { text-decoration: underline }
+.todo-it.done .ttl { color: var(--text-3); text-decoration: line-through }
+.todo-it .meta { display: flex; flex-wrap: wrap; gap: 4px 12px }
+.todo-it .meta span { display: inline-flex; align-items: center; gap: 6px }
+.todo-it .meta .warn { color: var(--accent); font-weight: 600 }
+.todo-it .pill { margin-top: 1px }
+.sub-prog { display: flex; align-items: center; gap: 10px; margin-top: 4px }
+.sub-prog .bar { width: 96px; height: 4px }
+.todo-all-done { display: flex; align-items: center; gap: 8px; padding: 10px 0; font-size: 14px; font-weight: 600; color: var(--cat-study) }
+.todo-all-done svg.i { width: 17px; height: 17px }
+.todo-skel { display: flex; flex-direction: column; gap: 18px; padding: 12px 0 }
+.todo-skel .skeleton { height: 14px }
+.todo-skel .skeleton:nth-child(2) { width: 75% }
+.today-empty { padding: 28px 0 12px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px }
+.today-empty .btn { margin-top: 10px }
+
+/* ---------- Als Nächstes lernen ---------- */
+.focus-card {
+  background: var(--ol-100); color: var(--ol-900); border-radius: var(--r-lg); padding: 22px 24px; min-height: 120px;
+  display: flex; align-items: center; justify-content: space-between; gap: 20px
+}
+.focus-card .eyebrow { color: var(--ol-700) }
+.focus-card h3 { font-family: var(--serif); font-size: 24px; font-weight: 600; line-height: 1.2; margin-top: 8px; color: var(--ink, #2B1519) }
+.focus-card p { font-size: 14px; margin-top: 6px; color: var(--ol-900) }
+.focus-card .btn { flex: none; text-decoration: none }
+.theme-dark .focus-card { background: rgba(181, 184, 138, .12); color: var(--ol-100) }
+.theme-dark .focus-card .eyebrow { color: var(--ol-400) }
+.theme-dark .focus-card h3 { color: var(--text) }
+.theme-dark .focus-card p { color: var(--text-2) }
+
+/* ---------- Diese Woche ---------- */
+.week-done .card-h .num { font-size: 18px; color: var(--text) }
+.wbars { display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; margin-top: 12px; align-items: end }
+.wb { display: flex; flex-direction: column; align-items: center; gap: 6px }
+.wb i { width: 100%; max-width: 34px; border-radius: 6px; background: var(--ol-400); display: block }
+.wb.today i { background: var(--ol-600) }
+.wb.empty i { background: var(--track) }
+.wb .n { font-size: 11.5px; color: var(--text-2); min-height: 14px; font-variant-numeric: tabular-nums }
+.wb .d { font-size: 12px; color: var(--text-3) }
+.wb.today .d { color: var(--accent); font-weight: 700 }
+
+@media (max-width: 1100px) {
+  .today-grid { grid-template-columns: 1fr }
+  .today-list { order: -1 }   /* schmal: erst die Liste, dann die lange Zeitleiste */
+  .stats { grid-template-columns: repeat(2, 1fr); row-gap: 18px }
+  .stat:nth-child(3) { border-left: 0 }
+}
+@media (max-width: 560px) {
+  .stats { grid-template-columns: 1fr }
+  .stat + .stat { border-left: 0; border-top: 1px solid var(--border); padding-top: 16px }
+  .focus-card { flex-direction: column; align-items: flex-start }
+}

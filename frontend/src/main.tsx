@@ -7,6 +7,7 @@ import './styles/layout.css'
 import './styles/tasks.css'
 import './styles/auth.css'
 import './styles/learn.css'
+import './styles/today.css'
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { StrictMode } from 'react'
@@ -27,6 +28,7 @@ import { RegisterPage } from './features/auth/RegisterPage'
 import { CourseDetailPage } from './features/learn/CourseDetailPage'
 import { LearnPage } from './features/learn/LearnPage'
 import { TasksPage } from './features/tasks/TasksPage'
+import { TodayPage } from './features/today/TodayPage'
 import { supabaseConfigured } from './lib/supabase'
 
 const queryClient = new QueryClient({
@@ -48,15 +50,15 @@ const router = createBrowserRouter([
   {
     element: <RequireAuth><AppLayout /></RequireAuth>,
     children: [
-      { index: true, element: <Navigate to="/aufgaben" replace /> },
+      { index: true, element: <Navigate to="/heute" replace /> },
       { path: 'aufgaben', element: <TasksPage /> },
-      { path: 'heute', element: <ComingSoon title="Heute" icon="home" /> },
+      { path: 'heute', element: <TodayPage /> },
       { path: 'kalender', element: <ComingSoon title="Kalender" icon="cal" /> },
       { path: 'lernen', element: <LearnPage /> },
       { path: 'lernen/:id', element: <CourseDetailPage /> },
       { path: 'notizen', element: <ComingSoon title="Notizen" icon="notes" /> },
       { path: 'routinen', element: <ComingSoon title="Routinen" icon="flame" /> },
-      { path: '*', element: <Navigate to="/aufgaben" replace /> },
+      { path: '*', element: <Navigate to="/heute" replace /> },
     ],
   },
 ])

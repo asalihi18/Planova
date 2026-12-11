@@ -41,7 +41,7 @@ export function RegisterPage() {
       password,
       options: {
         data: { first_name: name.trim() },          // landet im Profil als Anzeigename
-        emailRedirectTo: `${location.origin}/aufgaben`,
+        emailRedirectTo: `${location.origin}/heute`,
       },
     })
     setPending(false)

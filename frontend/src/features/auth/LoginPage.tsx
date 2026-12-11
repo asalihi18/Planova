@@ -37,7 +37,7 @@ export function LoginPage() {
       return
     }
     setPending('link')
-    const weiter = params.get('weiter') ?? '/aufgaben'
+    const weiter = params.get('weiter') ?? '/heute'
     const { error } = await supabase.auth.signInWithOtp({
       email: email.trim(),
       options: { shouldCreateUser: false, emailRedirectTo: `${location.origin}${weiter}` },

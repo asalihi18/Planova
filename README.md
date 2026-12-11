@@ -28,4 +28,5 @@ Dann http://localhost:5173 öffnen.
 - ✅ Aufgaben: API mit Tests und Oberfläche (Liste, Filter, Detail, Unteraufgaben, Wiederholungen, Dunkelmodus)
 - ✅ Login über Supabase (Registrieren, Anmelden, E-Mail-Link, Passwort zurücksetzen)
 - ✅ Lernen: Kurse anlegen und bearbeiten, Themen mit Lernstand, Fortschritt, Prüfungen, ECTS und Notenschnitt
-- ⏳ Heute, Kalender, Notizen, Routinen, Fokus-Timer
+- ✅ Heute: Startseite mit Tagesüberblick, Zeitleiste, Aufgaben zum Abhaken, nächstem Lernthema und Wochenbilanz
+- ⏳ Kalender, Notizen, Routinen, Fokus-Timer (die Heute-Seite zeigt Termine und Routinen, sobald es sie gibt)

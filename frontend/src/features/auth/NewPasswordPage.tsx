@@ -38,7 +38,7 @@ export function NewPasswordPage() {
     const { error: err } = await supabase.auth.updateUser({ password })
     setPending(false)
     if (err) return setFormError(authMessage(err))
-    navigate('/aufgaben', { replace: true })
+    navigate('/heute', { replace: true })
   }
 
   return (
