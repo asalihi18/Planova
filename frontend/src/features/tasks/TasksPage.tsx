@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router'
 
-import { useCourses, useTaskCounts, useTasks, useToggleTask } from '../../api/queries'
+import { useCourses } from '../../api/courses'
+import { useTaskCounts, useTasks, useToggleTask } from '../../api/queries'
 import type { Priority, Task, TaskFilters, TaskView } from '../../api/types'
 import { Icon } from '../../components/Icon'
 import { dueLong } from '../../lib/dates'

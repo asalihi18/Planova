@@ -1,0 +1,120 @@
+/* Bereich „Lernen“: Übersicht, Kurskarten, Kursdetail, Lernstand */
+
+.card.pad { padding: 18px 22px }
+.btn.sm { height: 32px; padding: 0 12px; font-size: 13px }
+.card-h h2 { margin: 0 }
+
+/* ---------- Kopfbereich ---------- */
+.learn-top { display: grid; grid-template-columns: 1.15fr 1fr; gap: 20px }
+
+.study-hero {
+  background: var(--hero); color: #fff; border-radius: var(--r-lg); padding: 22px 24px 20px;
+  display: flex; flex-direction: column; gap: 0
+}
+.study-hero .eyebrow { color: rgba(255, 255, 255, .68) }
+.study-hero .row { display: flex; justify-content: space-between; gap: 16px }
+.study-hero .right { text-align: right }
+.study-hero .big { display: flex; align-items: baseline; gap: 6px; margin-top: 10px }
+.study-hero .big .num { font-size: 40px; font-weight: 600; line-height: 1 }
+.study-hero .of { opacity: .78; font-size: 15px }
+.study-hero .bar.light { background: rgba(255, 255, 255, .2); margin-top: 18px }
+.study-hero .bar.light > i { background: #fff }
+.study-hero .foot { font-size: 12.5px; opacity: .8; margin-top: 8px }
+
+.exams ul { list-style: none; margin: 6px 0 0; padding: 0 }
+.exams li + li { border-top: 1px solid var(--border) }
+.exams a { display: flex; align-items: center; gap: 14px; padding: 9px 0; color: inherit; text-decoration: none }
+.exams a:hover b { text-decoration: underline }
+.exams .date { width: 40px; display: flex; flex-direction: column; align-items: center; font-size: 11px; color: var(--text-3); text-transform: uppercase; letter-spacing: .04em }
+.exams .date b { font-size: 20px; color: var(--text); line-height: 1.1; letter-spacing: 0 }
+.exams .t { flex: 1; min-width: 0; display: flex; flex-direction: column }
+.exams .t b { font-weight: 600; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.exams p { margin-top: 10px }
+
+/* ---------- Kurskarten ---------- */
+.course-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px }
+.course-card {
+  --cc: var(--accent);
+  padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; color: inherit; text-decoration: none;
+  box-shadow: var(--shadow-1), inset 0 3px 0 var(--cc); transition: box-shadow .15s, transform .15s
+}
+a.course-card:hover { box-shadow: var(--shadow-2), inset 0 3px 0 var(--cc); transform: translateY(-1px) }
+.course-card h3 { font-family: var(--serif); font-size: 17px; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere }
+.course-card .pct { display: flex; align-items: baseline; gap: 4px }
+.course-card .pct .num { font-size: 30px; font-weight: 600; line-height: 1 }
+.course-card .bar { height: 5px }
+.course-card .bar > i { background: var(--cc) }
+.course-card .pill { align-self: flex-start }
+.skeleton-card .skeleton { height: 12px }
+
+/* ---------- Themen ---------- */
+.topics { list-style: none; margin: 6px 0 0; padding: 0 }
+.topic { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-top: 1px solid var(--border); min-height: 56px }
+.topic:first-child { border-top: 0 }
+.topic .t { flex: 1; min-width: 0; color: inherit; text-decoration: none; display: flex; flex-direction: column }
+a.topic-link:hover b, .topic a.t:hover b { text-decoration: underline }
+.topic b { font-weight: 500; font-size: 14.5px; overflow-wrap: anywhere }
+.topic .meta { margin-top: 2px; display: flex; align-items: center; gap: 6px }
+.topic .dot { width: 7px; height: 7px }
+.topic.editing input { flex: 1; font-size: 14.5px; color: var(--text); border-bottom: 1px solid var(--border) }
+.topic-acts { display: flex; gap: 2px; opacity: 0; transition: opacity .12s }
+.topic:hover .topic-acts, .topic-acts:focus-within { opacity: 1 }
+@media (hover: none) { .topic-acts { opacity: 1 } }
+.topic-add { border-top: 1px solid var(--border); margin-top: 2px; padding-top: 10px }
+.topics-empty { line-height: 1.55; margin: 8px 0 10px; max-width: 520px }
+.err-line { color: var(--accent); margin-top: 6px }
+
+/* Lernstand: drei Balken */
+.lv { display: inline-flex; gap: 4px; flex: none }
+.lv > i, .lv > button { width: 18px; height: 6px; border-radius: 3px; background: var(--track); display: block; padding: 0 }
+.lv > i.on, .lv > button.on { background: var(--cat-study) }
+.lv > button { position: relative; cursor: pointer; transition: background .12s, transform .12s }
+.lv > button::after { content: ''; position: absolute; inset: -10px -2px }   /* größere Klickfläche */
+.lv > button:hover:not(:disabled) { transform: scaleY(1.5) }
+.lv > button:not(.on):hover:not(:disabled) { background: color-mix(in srgb, var(--cat-study) 45%, var(--track)) }
+.lv > button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px }
+.theme-dark .lv > i.on, .theme-dark .lv > button.on { background: var(--ol-400) }
+
+/* ---------- Kursdetail ---------- */
+.back-link { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; color: var(--text-2); text-decoration: none; margin-bottom: 10px; margin-left: -4px }
+.back-link:hover { color: var(--text) }
+.back-link svg.i { width: 16px; height: 16px }
+.top .sub { margin-top: 4px; font-size: 14px }
+.top .course-eyebrow .pill { margin-left: 6px; text-transform: none; letter-spacing: 0 }
+.course-cols { display: grid; grid-template-columns: 1.5fr 1fr; gap: 20px; align-items: start }
+
+.mini-tasks { list-style: none; margin: 6px 0 0; padding: 0 }
+.mini-tasks li + li { border-top: 1px solid var(--border) }
+.mini-tasks a { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; color: inherit; text-decoration: none; font-size: 14px }
+.mini-tasks a:hover .t { text-decoration: underline }
+.mini-tasks .t { min-width: 0; overflow-wrap: anywhere }
+.mini-tasks .meta { white-space: nowrap }
+.mini-tasks .more { padding: 10px 0 2px }
+.card-h .link { display: inline-flex; align-items: center; gap: 2px; font-size: 13px; font-weight: 600; color: var(--accent); text-decoration: none }
+.card-h .link svg.i { width: 15px; height: 15px }
+
+/* ---------- Kurs-Dialog ---------- */
+.fl.span2 { grid-column: 1 / -1 }
+.swatches { display: flex; gap: 12px; flex-wrap: wrap; padding: 4px 2px }
+.swatches button { width: 30px; height: 30px; border-radius: 50%; transition: box-shadow .12s }
+.swatches button[aria-checked="true"] { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--text) }
+.swatches button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px }
+.chip-input {
+  display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-height: 44px; padding: 6px 10px;
+  border-radius: var(--r-sm); background: var(--surface); box-shadow: var(--shadow-1); cursor: text
+}
+.chip-input:focus-within { box-shadow: 0 0 0 1px var(--accent), 0 0 0 4px var(--accent-soft) }
+.chip-input .chip { height: 28px; padding: 0 6px 0 11px; gap: 4px; cursor: default }
+.chip-input .chip button { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; color: var(--text-3) }
+.chip-input .chip button:hover { color: var(--accent); background: var(--bg-sunken) }
+.chip-input input { flex: 1; min-width: 140px; border: 0; outline: none; background: transparent; color: var(--text); height: 30px; font-size: 14px }
+.chip-input input::placeholder { color: var(--text-3) }
+.chip-input input:focus-visible { box-shadow: none; outline: none }
+
+@media (max-width: 1100px) {
+  .learn-top, .course-cols { grid-template-columns: 1fr }
+}
+@media (max-width: 560px) {
+  .study-hero .big .num { font-size: 32px }
+  .course-grid { grid-template-columns: 1fr }
+}

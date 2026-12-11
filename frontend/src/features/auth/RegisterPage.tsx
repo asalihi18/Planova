@@ -28,8 +28,10 @@ export function RegisterPage() {
     if (!passwordOk(password)) next.password = 'Mindestens 8 Zeichen und eine Zahl.'
     if (!consent) next.consent = 'Bitte stimme der Datenschutzerklärung zu.'
     setErrors(next)
-    if (Object.keys(next).length) {
-      document.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
+    const firstError = (['name', 'email', 'password', 'consent'] as const).find((k) => next[k])
+    if (firstError) {
+      const ids = { name: 'reg-name', email: 'reg-email', password: 'reg-password', consent: 'reg-consent' }
+      document.getElementById(ids[firstError])?.focus()
       return
     }
 
@@ -96,7 +98,7 @@ export function RegisterPage() {
 
         <div className={`fl${errors.consent ? ' err' : ''}`}>
           <label className="consent">
-            <input type="checkbox" checked={consent} aria-invalid={!!errors.consent}
+            <input id="reg-consent" type="checkbox" checked={consent} aria-invalid={!!errors.consent}
               onChange={(e) => (setConsent(e.target.checked), clear('consent'))} />
             <span>Ich akzeptiere die <Link to="/datenschutz" className="link" target="_blank">Datenschutzerklärung</Link>.</span>
           </label>

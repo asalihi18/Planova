@@ -1,7 +1,8 @@
 import { type FormEvent, useEffect, useState } from 'react'
-import { Link, NavLink, useNavigate, useSearchParams } from 'react-router'
+import { NavLink, useNavigate, useSearchParams } from 'react-router'
 
-import { useCourses, useMe, useTaskCounts } from '../api/queries'
+import { useCourses } from '../api/courses'
+import { useMe, useTaskCounts } from '../api/queries'
 import { useAuth } from '../auth/useAuth'
 import { courseColor } from '../lib/labels'
 import { useTheme } from '../lib/theme'
@@ -53,15 +54,14 @@ export function Sidebar() {
           <div className="nav-label">Kurse{courses[0].semester ? ` · ${courses[0].semester}` : ''}</div>
           <div className="course-links">
             {courses.map((c) => (
-              <Link
+              <NavLink
                 key={c.id}
-                to={`/aufgaben?kurs=${c.id}`}
-                className={`course-link${params.get('kurs') === c.id ? ' on' : ''}`}
-                aria-current={params.get('kurs') === c.id ? 'page' : undefined}
+                to={`/lernen/${c.id}`}
+                className={({ isActive }) => `course-link${isActive ? ' on' : ''}`}
               >
                 <i className="dot" style={{ background: courseColor(c.color) }} />
                 <span>{c.name}</span>
-              </Link>
+              </NavLink>
             ))}
           </div>
         </>

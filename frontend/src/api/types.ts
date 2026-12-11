@@ -11,10 +11,61 @@ export interface CourseRef {
   color: string
 }
 
+export type CourseStatus = 'active' | 'completed' | 'archived'
+
 export interface Course extends CourseRef {
+  lecturer: string | null
+  kind: string | null
   semester: string | null
-  ects: string | null
-  status: 'active' | 'completed' | 'archived'
+  ects: number | null
+  status: CourseStatus
+  exam_at: string | null
+  exam_location: string | null
+  target_grade: number | null
+  grade: number | null
+  position: number
+  topics_total: number
+  /** Themen mit Lernstand ≥ 2 */
+  topics_understood: number
+  open_tasks: number
+  /** 0–100 */
+  progress: number
+}
+
+/** 0 offen · 1 gelesen · 2 verstanden · 3 wiederholt */
+export type Level = 0 | 1 | 2 | 3
+
+export interface Topic {
+  id: string
+  course_id: string
+  title: string
+  level: Level
+  position: number
+  last_reviewed_at: string | null
+}
+
+export interface CourseDetail extends Course {
+  topics: Topic[]
+}
+
+export interface WeakTopic extends Topic {
+  course: CourseRef
+}
+
+export interface CourseInput {
+  name: string
+  short_name: string | null
+  lecturer: string | null
+  kind: string | null
+  color: string
+  semester: string | null
+  ects: number | null
+  exam_at: string | null
+  exam_location: string | null
+  target_grade: number | null
+  status?: CourseStatus
+  grade?: number | null
+  topics?: string[]
 }
 
 export interface Subtask {
@@ -82,6 +133,9 @@ export interface Profile {
   display_name: string | null
   study_program: string | null
   semester_no: number | null
+  ects_goal: number
+  target_grade: number | null
+  weekly_study_goal_minutes: number
   theme: 'light' | 'dark' | 'auto'
   timezone: string
 }

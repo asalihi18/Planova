@@ -1,7 +1,8 @@
 import { type FormEvent, useEffect, useRef, useState } from 'react'
 
 import { ApiError } from '../../api/client'
-import { useCourses, useCreateTask, useUpdateTask } from '../../api/queries'
+import { useCourses } from '../../api/courses'
+import { useCreateTask, useUpdateTask } from '../../api/queries'
 import type { Priority, Task, TaskInput } from '../../api/types'
 import { Icon } from '../../components/Icon'
 import { fromLocalInput, toLocalInput } from '../../lib/dates'
@@ -54,6 +55,8 @@ export function TaskDialog({ task, defaults, onClose, onSaved }: Props) {
   useEffect(() => {
     const dialog = ref.current
     dialog?.showModal()
+    // showModal() setzt den Fokus auf das erste Bedienelement (Schließen) – daher selbst ins Titelfeld
+    document.getElementById('f-title')?.focus()
     return () => dialog?.close()
   }, [])
 

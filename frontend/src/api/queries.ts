@@ -2,7 +2,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 
 import { api } from './client'
-import type { Course, Profile, Task, TaskCounts, TaskFilters, TaskInput } from './types'
+import type { Profile, Task, TaskCounts, TaskFilters, TaskInput } from './types'
 
 export const keys = {
   tasks: ['tasks'] as const,
@@ -10,6 +10,9 @@ export const keys = {
   taskCounts: ['tasks', 'counts'] as const,
   task: (id: string) => ['tasks', 'one', id] as const,
   courses: ['courses'] as const,
+  courseList: (status: string) => ['courses', 'list', status] as const,
+  course: (id: string) => ['courses', 'one', id] as const,
+  weakTopics: ['courses', 'weak'] as const,
   me: ['me'] as const,
 }
 
@@ -40,14 +43,6 @@ export function useTask(id: string | null) {
     // Sofort anzeigen, was schon in einer Liste steht
     initialData: () => (id ? findInLists(qc, id) : undefined),
     initialDataUpdatedAt: () => qc.getQueryState(keys.tasks)?.dataUpdatedAt,
-  })
-}
-
-export function useCourses() {
-  return useQuery({
-    queryKey: keys.courses,
-    queryFn: ({ signal }) => api<Course[]>('GET', '/courses', { signal }),
-    staleTime: 5 * 60_000,
   })
 }
 

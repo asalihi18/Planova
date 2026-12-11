@@ -7,9 +7,9 @@ from sqlalchemy.orm import Session
 from app.config import get_settings
 from app.db import get_db
 from app.errors import register_error_handlers
-from app.routers import common, tasks
+from app.routers import common, courses, tasks
 
-app = FastAPI(title="Planova API", version="0.2.0")
+app = FastAPI(title="Planova API", version="0.3.0")
 
 app.add_middleware(
     CORSMiddleware,
@@ -20,6 +20,7 @@ app.add_middleware(
 )
 register_error_handlers(app)
 app.include_router(tasks.router)
+app.include_router(courses.router)
 app.include_router(common.router)
 
 

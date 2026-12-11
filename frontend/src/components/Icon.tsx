@@ -83,6 +83,7 @@ const PATHS = {
     </>
   ),
   'chev-l': <path d="m14.5 6-6 6 6 6" />,
+  'chev-r': <path d="m9.5 6 6 6-6 6" />,
   logout: <path d="M14 4.5h4a1.5 1.5 0 0 1 1.5 1.5v12a1.5 1.5 0 0 1-1.5 1.5h-4M10 16.5 5.5 12 10 7.5M5.5 12H15" />,
 } as const
 

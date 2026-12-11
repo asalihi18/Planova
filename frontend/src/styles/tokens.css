@@ -27,6 +27,7 @@
   --accent-soft: var(--bx-100);
   --on-accent: #FFFFFF;
   --track: var(--line);
+  --hero: var(--bx-800);
   --dim: rgba(43, 21, 25, .38);
 
   /* Kategorien — ein System, überall gleich */
@@ -66,6 +67,7 @@
   --accent: #D9A9B1; --accent-strong: var(--bx-100); --accent-soft: rgba(185, 140, 148, .18);
   --on-accent: var(--ink);
   --track: rgba(240, 230, 212, .12);
+  --hero: var(--bx-700);
   --dim: rgba(0, 0, 0, .55);
   --cat-event: #C98C98; --cat-task: var(--bx-300);
   --c-bx-900: #C98C98; --c-bx-800: #C98C98; --c-bx-700: #C98C98; --c-bx-600: #C98C98;

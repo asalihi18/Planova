@@ -48,7 +48,24 @@ In `/docs` kann man über **Authorize** ein Token eintragen, z. B. aus dem Brows
   (gleiche Uhrzeit, Unteraufgaben wieder offen); die Regel wandert auf die neue Aufgabe.
 - Kurs und Thema müssen dem eigenen Konto gehören, sonst `422`. Fremde Aufgaben liefern `404`.
 
-Außerdem: `GET /courses` (eigene Kurse, Filter `status`) und `GET /me` (eigenes Profil), vorerst nur lesend.
+## Lernen-API (Kurse und Themen)
+
+| Methode | Pfad | Zweck |
+|---|---|---|
+| GET | `/courses` | Kurse mit Kennzahlen. Filter `status`: active (Standard) · completed · archived · all |
+| POST | `/courses` | Anlegen, optional mit `topics: ["…"]` |
+| GET · PATCH · DELETE | `/courses/{id}` | Kurs mit Themen lesen, teilweise ändern (auch `status`, `grade`), löschen |
+| POST | `/courses/{id}/topics` | Thema hinzufügen |
+| PATCH · DELETE | `/topics/{id}` | Thema ändern (`title`, `level`, `position`) oder löschen |
+| GET | `/topics/weak` | Themen aktiver Kurse mit niedrigem Lernstand (`max_level`, `limit`); nahe Prüfungen zuerst |
+
+- **Lernstand** pro Thema: 0 offen · 1 gelesen · 2 verstanden · 3 wiederholt. Ändert er sich, wird `last_reviewed_at` gesetzt.
+- **Fortschritt** eines Kurses = Summe der Lernstände / (3 × Anzahl Themen), in Prozent. Dazu kommen
+  `topics_total`, `topics_understood` (Stufe ≥ 2) und `open_tasks`.
+- **Farben** sind Namen aus dem Design (`bx-700`, `ol-600`, …), andere Werte ergeben `422`.
+- **Löschen** eines Kurses löscht seine Themen; Aufgaben bleiben erhalten, nur ohne Kurs.
+
+Außerdem: `GET /me` (eigenes Profil inkl. ECTS-Ziel).
 
 Aufbau: `routers/` (HTTP) → `services/` (Logik) → `repositories/` (Datenbank), Formate in `schemas/`.
 

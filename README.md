@@ -27,4 +27,5 @@ Dann http://localhost:5173 öffnen.
 - ✅ Datenbankschema für alle Bereiche
 - ✅ Aufgaben: API mit Tests und Oberfläche (Liste, Filter, Detail, Unteraufgaben, Wiederholungen, Dunkelmodus)
 - ✅ Login über Supabase (Registrieren, Anmelden, E-Mail-Link, Passwort zurücksetzen)
-- ⏳ Heute, Kalender, Lernen, Notizen, Routinen
+- ✅ Lernen: Kurse anlegen und bearbeiten, Themen mit Lernstand, Fortschritt, Prüfungen, ECTS und Notenschnitt
+- ⏳ Heute, Kalender, Notizen, Routinen, Fokus-Timer

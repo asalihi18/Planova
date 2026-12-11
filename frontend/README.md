@@ -28,11 +28,12 @@ Vite leitet alle Anfragen an `/api/…` an das Backend weiter, deshalb gibt es k
 src/
   main.tsx              Router, Query-Client, Schriften und Styles
   styles/               tokens.css (Farben aus dem Design, hell/dunkel), base.css, layout.css, tasks.css
-  api/                  client.ts (fetch + Fehler), types.ts, queries.ts (alle Hooks)
+  api/                  client.ts (fetch + Fehler), types.ts, queries.ts (Aufgaben, Profil), courses.ts (Kurse, Themen)
   auth/                 Sitzung (AuthProvider, useAuth) und Schutz der Seiten
   components/           Seitenleiste, Icons, Platzhalter
   features/auth/        Anmelden, Registrieren, Passwort vergessen/neu, Datenschutz
   features/tasks/       Aufgaben-Seite: Tabelle, Detail-Panel, Dialog, Gruppierung
+  features/learn/       Lernen: Übersicht, Kursdetail mit Themen, Kurs-Dialog, Lernstand-Balken
   lib/                  Datumsformate, Beschriftungen, Dunkelmodus
 ```
 

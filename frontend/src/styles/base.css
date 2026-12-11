@@ -18,6 +18,9 @@ button { background: none; border: 0; cursor: pointer }
 button:disabled { cursor: default }
 a { color: inherit }
 :focus-visible { outline: none; box-shadow: var(--focus-ring) }
+/* Textfelder zeigen den Fokus am umgebenden Kasten (.box:focus-within), nicht doppelt */
+.box :is(input, select):focus-visible, .side-search input:focus-visible,
+.inp-title:focus-visible, .inp-sub:focus-visible, .chk.add input:focus-visible { box-shadow: none }
 
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap }
 .num { font-family: var(--serif); font-variant-numeric: lining-nums tabular-nums }

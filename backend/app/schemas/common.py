@@ -1,20 +1,7 @@
-"""Ausgabeformate für Kurse und Profil (vorerst nur lesend)."""
+"""Ausgabeformat für das eigene Profil."""
 import uuid
-from decimal import Decimal
 
 from pydantic import BaseModel, ConfigDict
-
-
-class CourseOut(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
-
-    id: uuid.UUID
-    name: str
-    short_name: str | None
-    color: str
-    semester: str | None
-    ects: Decimal | None
-    status: str
 
 
 class ProfileOut(BaseModel):
@@ -24,5 +11,8 @@ class ProfileOut(BaseModel):
     display_name: str | None
     study_program: str | None
     semester_no: int | None
+    ects_goal: int
+    target_grade: float | None
+    weekly_study_goal_minutes: int
     theme: str
     timezone: str
