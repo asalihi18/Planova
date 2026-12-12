@@ -44,6 +44,13 @@ const PATHS = {
   plus: <path d="M12 5v14M5 12h14" />,
   filter: <path d="M4 7h16M7 12h10M10 17h4" />,
   x: <path d="M6 6l12 12M18 6 6 18" />,
+  flag: <path d="M5.5 21V4.5M5.5 4.5h11.5l-2.4 4 2.4 4H5.5" />,
+  pin: (
+    <>
+      <path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z" />
+      <circle cx="12" cy="10" r="2.3" />
+    </>
+  ),
   'chev-d': <path d="m6 9.5 6 6 6-6" />,
   edit: (
     <>

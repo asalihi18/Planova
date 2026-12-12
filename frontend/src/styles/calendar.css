@@ -1,0 +1,132 @@
+/* Kalender: Woche/Tag, Monat, Seitenleiste, Dialog */
+
+.cal-title { display: flex; align-items: baseline; gap: 12px }
+.cal-title h1 { margin-top: 0 }
+.cal-tools { flex-wrap: wrap }
+.cal-layout { display: grid; grid-template-columns: minmax(0, 1fr) 272px; gap: 20px; align-items: start }
+.cal-card { padding: 14px 18px 18px; transition: opacity .15s }
+.cal-card.loading { opacity: .75 }
+.cal-side { display: flex; flex-direction: column; gap: 16px; position: sticky; top: 0 }
+
+/* ---------- Woche / Tag ---------- */
+.wk { --gut: 56px; --days: 7 }
+.wk-row { display: grid; grid-template-columns: var(--gut) repeat(var(--days), minmax(0, 1fr)) }
+.wk-head { border-bottom: 1px solid var(--border); padding-bottom: 10px }
+.wk-day { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 4px 0; border-radius: var(--r-sm); color: var(--text-2) }
+.wk-day:hover { background: var(--surface-2) }
+.wk-day .wd { font-size: 12.5px; font-weight: 500 }
+.wk-day .dn { font-size: 21px; font-weight: 600; color: var(--text); width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50% }
+.wk-day.today .wd { color: var(--accent); font-weight: 700 }
+.wk-day.today .dn { background: var(--accent); color: var(--on-accent) }
+
+.wk-allday { border-bottom: 1px solid var(--border); min-height: 40px }
+.wk-allday .lab { font-size: 11.5px; color: var(--text-3); align-self: center }
+.wk-ad { display: flex; flex-direction: column; gap: 3px; padding: 5px 2px; min-width: 0; cursor: copy }
+.chip-ev {
+  --ic: var(--cat-task);
+  display: flex; align-items: center; gap: 5px; min-width: 0; height: 24px; padding: 0 8px; border-radius: 7px;
+  font-size: 12px; font-weight: 600; text-align: left; cursor: pointer;
+  background: color-mix(in srgb, var(--ic) 18%, var(--surface)); color: var(--text)
+}
+.chip-ev span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.chip-ev svg.i { flex: none; color: var(--ic) }
+.chip-ev:hover { background: color-mix(in srgb, var(--ic) 28%, var(--surface)) }
+.chip-ev.done span { text-decoration: line-through; opacity: .6 }
+
+.wk-body { position: relative; display: grid; grid-template-columns: var(--gut) repeat(var(--days), minmax(0, 1fr)); margin-top: 10px }
+.wk-hours { position: absolute; inset: 0; pointer-events: none }
+.wk-line { position: absolute; left: var(--gut); right: 0; border-top: 1px dashed var(--border) }
+.wk-line span { position: absolute; left: calc(-1 * var(--gut)); top: -8px; font-size: 11.5px; color: var(--text-3); font-variant-numeric: tabular-nums }
+.wk-col { grid-row: 1; position: relative; border-left: 1px solid var(--border-soft, var(--border)); cursor: copy }
+.wk-col.today { background: color-mix(in srgb, var(--accent) 4%, transparent) }
+.wk-now { position: absolute; left: -1px; right: 0; border-top: 2px solid var(--accent); z-index: 3; pointer-events: none }
+.wk-now::before { content: ''; position: absolute; left: -5px; top: -6px; width: 10px; height: 10px; border-radius: 50%; background: var(--accent) }
+
+.ev {
+  --ic: var(--cat-event);
+  position: absolute; z-index: 1; overflow: hidden; text-align: left; cursor: pointer;
+  display: flex; flex-direction: column; gap: 1px; padding: 5px 8px 5px 10px; border-radius: 9px;
+  background: color-mix(in srgb, var(--ic) 15%, var(--surface)); box-shadow: inset 3px 0 0 var(--ic);
+  font-size: 12.5px; line-height: 1.25; color: var(--text)
+}
+.ev:hover { background: color-mix(in srgb, var(--ic) 24%, var(--surface)); z-index: 2 }
+.ev:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; z-index: 2 }
+.ev b { font-weight: 600; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical }
+.ev .tm { font-size: 11.5px; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.ev.short { flex-direction: row; align-items: center; gap: 6px; padding-top: 2px; padding-bottom: 2px }
+.ev.short b { -webkit-line-clamp: 1; white-space: nowrap; text-overflow: ellipsis; display: block; flex: none; max-width: 60% }
+.ev.mid b { -webkit-line-clamp: 1 }
+.ev.past { opacity: .62 }
+.ev.done b, .ev.skipped b { text-decoration: line-through }
+.ev.skipped { opacity: .45 }
+.ev.block.done::after { content: '✓'; position: absolute; right: 7px; top: 5px; font-size: 12px; color: var(--ic); font-weight: 700 }
+
+/* ---------- Monat ---------- */
+.mo-head { display: grid; grid-template-columns: repeat(7, 1fr); padding: 2px 0 8px; border-bottom: 1px solid var(--border) }
+.mo-head span { text-align: center; font-size: 12.5px; font-weight: 500; color: var(--text-2) }
+.mo-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-auto-rows: minmax(112px, auto) }
+.mo-cell { border-bottom: 1px solid var(--border); border-left: 1px solid var(--border); padding: 4px 4px 6px; display: flex; flex-direction: column; gap: 2px; min-width: 0; cursor: copy }
+.mo-cell:nth-child(7n + 1) { border-left: 0 }
+.mo-cell.other { background: color-mix(in srgb, var(--bg-sunken) 45%, transparent) }
+.mo-cell.other .mo-dn { color: var(--text-3) }
+.mo-dn { align-self: flex-end; width: 28px; height: 28px; border-radius: 50%; font-size: 13.5px; font-weight: 600; color: var(--text); display: grid; place-items: center }
+.mo-dn:hover { background: var(--surface-2) }
+.mo-cell.today .mo-dn { background: var(--accent); color: var(--on-accent) }
+.mo-ev { --ic: var(--cat-event); display: flex; align-items: center; gap: 5px; min-width: 0; padding: 2px 5px; border-radius: 6px; font-size: 12px; text-align: left; color: var(--text) }
+.mo-ev:hover { background: color-mix(in srgb, var(--ic) 14%, var(--surface)) }
+.mo-ev .dot { width: 7px; height: 7px; background: var(--ic) }
+.mo-ev .tm { color: var(--text-2); font-variant-numeric: tabular-nums; flex: none }
+.mo-ev .t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.mo-ev.done .t { text-decoration: line-through; color: var(--text-3) }
+.mo-more { font-size: 11.5px; font-weight: 600; color: var(--text-2); text-align: left; padding: 1px 5px }
+.mo-more:hover { color: var(--accent) }
+
+/* ---------- Seitenleiste ---------- */
+.mini .card-h { margin-bottom: 8px }
+.mini .h-card { font-size: 17px }
+.mini-nav { display: flex; gap: 2px }
+.mini-grid { display: grid; grid-template-columns: repeat(7, 1fr); row-gap: 2px; text-align: center }
+.mini-grid .wd { font-size: 11px; color: var(--text-3); font-weight: 600; padding-bottom: 4px }
+.mini-grid button { height: 30px; font-size: 13px; font-weight: 500; color: var(--text); border-radius: 50%; font-variant-numeric: tabular-nums }
+.mini-grid button:hover { background: var(--surface-2) }
+.mini-grid button.other { color: var(--text-3) }
+.mini-grid button.in { background: var(--accent-soft); border-radius: 0 }
+.mini-grid button.today { color: var(--accent); font-weight: 800 }
+.mini-grid button[aria-current="date"] { background: var(--accent); color: var(--on-accent); border-radius: 50% }
+
+.layers ul { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px }
+.layers label { --lc: var(--accent); display: flex; align-items: center; gap: 12px; padding: 6px 0; font-size: 14px; cursor: pointer }
+.layers input { position: absolute; opacity: 0; pointer-events: none }
+.box-cb { width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center; border: 2px solid var(--lc); color: #fff; flex: none }
+.box-cb svg.i { width: 14px; height: 14px; stroke-width: 2.6; opacity: 0 }
+.layers input:checked + .box-cb { background: var(--lc) }
+.layers input:checked + .box-cb svg.i { opacity: 1 }
+.layers input:focus-visible + .box-cb { outline: 2px solid var(--accent); outline-offset: 2px }
+.hint-line { margin-top: 10px; line-height: 1.5 }
+
+/* ---------- Dialog ---------- */
+.kind-seg { margin-bottom: 8px }
+.kind-seg button { display: inline-flex; align-items: center; justify-content: center; gap: 7px }
+.kind-seg svg.i { width: 16px; height: 16px }
+.time-pair { display: flex; align-items: center; gap: 8px }
+.time-pair .box { flex: 1; min-width: 0 }
+.time-pair > span { color: var(--text-3) }
+.box-area {
+  width: 100%; resize: vertical; min-height: 64px; padding: 10px 14px; border: 0; outline: none; font: inherit; font-size: 14px;
+  border-radius: var(--r-sm); background: var(--surface); box-shadow: var(--shadow-1); color: var(--text)
+}
+.box-area:focus-visible { box-shadow: 0 0 0 1.5px var(--text-2) inset }
+.box select:disabled { cursor: not-allowed; color: var(--text-3) }
+.series-note { display: flex; align-items: center; gap: 8px; margin: -6px 24px 14px }
+
+@media (max-width: 1180px) {
+  .cal-layout { grid-template-columns: 1fr }
+  .cal-side { position: static; display: grid; grid-template-columns: 1fr 1fr }
+}
+@media (max-width: 700px) {
+  .cal-side { grid-template-columns: 1fr }
+  .wk { --gut: 42px }
+  .wk-day .dn { width: 30px; height: 30px; font-size: 16px }
+  .mo-grid { grid-auto-rows: minmax(76px, auto) }
+  .mo-ev .tm { display: none }
+}

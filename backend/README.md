@@ -65,6 +65,23 @@ In `/docs` kann man über **Authorize** ein Token eintragen, z. B. aus dem Brows
 - **Farben** sind Namen aus dem Design (`bx-700`, `ol-600`, …), andere Werte ergeben `422`.
 - **Löschen** eines Kurses löscht seine Themen; Aufgaben bleiben erhalten, nur ohne Kurs.
 
+## Kalender-API
+
+| Methode | Pfad | Zweck |
+|---|---|---|
+| GET | `/calendar?start=…&end=…` | Termine (Serien aufgefächert), Lernblöcke und Fristen im Zeitraum (höchstens 62 Tage) |
+| POST | `/events` | Termin anlegen (`category`: lecture · appointment · private) |
+| GET · PATCH · DELETE | `/events/{id}` | Termin lesen, ändern, löschen; bei Serien gilt das für die ganze Serie |
+| POST | `/study-blocks` | Lernblock planen (optional mit Kurs, Thema, Aufgabe) |
+| GET · PATCH · DELETE | `/study-blocks/{id}` | Lernblock ändern (auch `status`: planned · done · skipped) oder löschen |
+
+- **Serien** als iCal-Regel, z. B. `FREQ=WEEKLY;BYDAY=TU,TH;UNTIL=20270129T235959`. Sie werden in der Zeitzone
+  aus dem Profil aufgefächert: „jeden Montag 10:00“ bleibt 10:00, auch nach der Zeitumstellung.
+  Jedes Vorkommen hat `series_starts_at` (Beginn der Serie) zum Bearbeiten.
+- **Ganztägig**: `starts_at` = Mitternacht des ersten Tags, `ends_at` = Mitternacht des letzten Tags (oder leer).
+- **Fristen** sind Aufgaben mit Fälligkeit im Zeitraum (offen und erledigt).
+- Wird ein Lernblock einem anderen Kurs zugeordnet, fällt ein unpassendes Thema weg.
+
 Außerdem: `GET /me` (eigenes Profil inkl. ECTS-Ziel).
 
 Aufbau: `routers/` (HTTP) → `services/` (Logik) → `repositories/` (Datenbank), Formate in `schemas/`.

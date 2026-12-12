@@ -1,0 +1,198 @@
+import { type CSSProperties, useEffect, useMemo, useState } from 'react'
+import { useNavigate, useSearchParams } from 'react-router'
+
+import { type CalEvent, type StudyBlock, useCalendar } from '../../api/calendar'
+import { useCourses } from '../../api/courses'
+import { Icon } from '../../components/Icon'
+import { addDays, startOfDay, startOfWeek } from '../../lib/dates'
+import { useNow } from '../../lib/useNow'
+import { type DialogTarget, EventDialog } from './EventDialog'
+import { MiniMonth } from './MiniMonth'
+import { type CalItem, dayKey, isoWeek, type Layer, LAYERS, MONTH, monthGrid, nextSlot, parseDayKey, toItems } from './model'
+import { MonthView } from './MonthView'
+import { WeekView } from './WeekView'
+
+const VIEWS = [
+  { key: 'monat', label: 'Monat' },
+  { key: 'woche', label: 'Woche' },
+  { key: 'tag', label: 'Tag' },
+] as const
+type ViewKey = (typeof VIEWS)[number]['key']
+
+const LAYER_KEY = 'planova-kalender-ebenen'
+
+function useLayers() {
+  const [hidden, setHidden] = useState<Layer[]>(() => {
+    try {
+      return JSON.parse(localStorage.getItem(LAYER_KEY) ?? '[]')
+    } catch {
+      return []
+    }
+  })
+  const toggle = (layer: Layer) =>
+    setHidden((h) => {
+      const next = h.includes(layer) ? h.filter((x) => x !== layer) : [...h, layer]
+      localStorage.setItem(LAYER_KEY, JSON.stringify(next))
+      return next
+    })
+  return { hidden, toggle }
+}
+
+export function CalendarPage() {
+  const [params, setParams] = useSearchParams()
+  const navigate = useNavigate()
+  const now = useNow()
+  const view: ViewKey = VIEWS.some((v) => v.key === params.get('ansicht')) ? (params.get('ansicht') as ViewKey) : 'woche'
+  const date = parseDayKey(params.get('datum')) ?? startOfDay(now)
+
+  const { start, end, days } = useMemo(() => {
+    if (view === 'tag') return { start: date, end: addDays(date, 1), days: [date] }
+    if (view === 'woche') {
+      const mo = startOfWeek(date)
+      return { start: mo, end: addDays(mo, 7), days: Array.from({ length: 7 }, (_, i) => addDays(mo, i)) }
+    }
+    const grid = monthGrid(date)
+    return { start: grid[0], end: addDays(grid[41], 1), days: grid }
+  }, [view, date])
+
+  const cal = useCalendar(start, end)
+  const { data: courses = [] } = useCourses('all')
+  const { hidden, toggle } = useLayers()
+  const items = useMemo(
+    () => toItems(cal.data, courses).filter((i) => !hidden.includes(i.layer)),
+    [cal.data, courses, hidden],
+  )
+
+  const [dialog, setDialog] = useState<DialogTarget | null>(null)
+  const [toast, setToast] = useState<string | null>(null)
+  useEffect(() => {
+    if (!toast) return
+    const id = window.setTimeout(() => setToast(null), 4000)
+    return () => window.clearTimeout(id)
+  }, [toast])
+
+  const go = (next: { ansicht?: ViewKey; datum?: Date }) =>
+    setParams((p) => {
+      const q = new URLSearchParams(p)
+      const v = next.ansicht ?? view
+      const d = next.datum ?? date
+      if (v === 'woche') q.delete('ansicht')
+      else q.set('ansicht', v)
+      if (dayKey(d) === dayKey(now)) q.delete('datum')
+      else q.set('datum', dayKey(d))
+      return q
+    })
+
+  const shift = (dir: -1 | 1) => {
+    if (view === 'tag') go({ datum: addDays(date, dir) })
+    else if (view === 'woche') go({ datum: addDays(date, 7 * dir) })
+    else go({ datum: new Date(date.getFullYear(), date.getMonth() + dir, 1) })
+  }
+
+  // Tastatur: ← → blättern, T = heute, N = neuer Eintrag
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement
+      if (e.metaKey || e.ctrlKey || e.altKey || el.closest('input, textarea, select, [contenteditable], dialog')) return
+      if (e.key === 'ArrowLeft') shift(-1)
+      else if (e.key === 'ArrowRight') shift(1)
+      else if (e.key.toLowerCase() === 't') go({ datum: now })
+      else if (e.key.toLowerCase() === 'n') setDialog({ mode: 'create', kind: 'event', start: nextSlot(date, now), allDay: false })
+      else return
+      e.preventDefault()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  })
+
+  const open = (item: CalItem) => {
+    if (item.kind === 'deadline') navigate(`/aufgaben?aufgabe=${item.id}`)
+    else if (item.kind === 'event') setDialog({ mode: 'edit', kind: 'event', event: item.source as CalEvent })
+    else setDialog({ mode: 'edit', kind: 'block', block: item.source as StudyBlock })
+  }
+  const create = (s: Date, allDay: boolean) => setDialog({ mode: 'create', kind: 'event', start: s, allDay })
+  const pickDay = (d: Date) => go({ ansicht: 'tag', datum: d })
+
+  const title =
+    view === 'tag'
+      ? date.toLocaleDateString('de-AT', { weekday: 'long', day: 'numeric', month: 'long' })
+      : `${MONTH.format(view === 'woche' ? addDays(start, 3) : date)} ${(view === 'woche' ? addDays(start, 3) : date).getFullYear()}`
+
+  return (
+    <>
+      <main className="main cal-main">
+        <div className="top">
+          <div className="cal-title">
+            <h1>{title}</h1>
+            {view !== 'monat' && <span className="meta">KW {isoWeek(date)}</span>}
+          </div>
+          <div className="r cal-tools">
+            <div className="seg" role="group" aria-label="Ansicht">
+              {VIEWS.map((v) => (
+                <button key={v.key} aria-pressed={view === v.key} onClick={() => go({ ansicht: v.key })}>{v.label}</button>
+              ))}
+            </div>
+            <button className="icon-btn" onClick={() => shift(-1)} aria-label="Zurück (←)"><Icon name="chev-l" /></button>
+            <button className="btn btn-ghost" onClick={() => go({ datum: now })} title="Heute (T)">Heute</button>
+            <button className="icon-btn" onClick={() => shift(1)} aria-label="Weiter (→)"><Icon name="chev-r" /></button>
+            <button className="btn btn-primary" title="Neuer Eintrag (N)"
+              onClick={() => setDialog({ mode: 'create', kind: 'event', start: nextSlot(date, now), allDay: false })}>
+              <Icon name="plus" />Termin
+            </button>
+          </div>
+        </div>
+
+        {cal.isError && (
+          <div className="banner-note" role="alert">
+            <Icon name="wifi-off" />
+            <span><b>Kalender konnte nicht geladen werden.</b> {cal.error.message}. Läuft das Backend?</span>
+            <button className="btn btn-ghost" onClick={() => cal.refetch()}>Erneut versuchen</button>
+          </div>
+        )}
+
+        <div className="cal-layout">
+          <section className={`card cal-card${cal.isFetching && !cal.isPending ? ' loading' : ''}`} aria-busy={cal.isPending}>
+            {view === 'monat' ? (
+              <MonthView month={date} items={items} now={now} onOpen={open} onCreate={create} onPickDay={pickDay} />
+            ) : (
+              <WeekView days={days} items={items} now={now} onOpen={open} onCreate={create} onPickDay={pickDay} />
+            )}
+          </section>
+
+          <aside className="cal-side">
+            <MiniMonth key={`${date.getFullYear()}-${date.getMonth()}`} selected={date} rangeStart={view === 'monat' ? date : start}
+              rangeEnd={view === 'monat' ? date : end} now={now} onPick={(d) => go({ datum: d })} />
+            <section className="card pad layers" aria-labelledby="layers-h">
+              <h2 className="h-card" id="layers-h">Kalender</h2>
+              <ul>
+                {LAYERS.map((l) => (
+                  <li key={l.key}>
+                    <label style={{ '--lc': l.color } as CSSProperties}>
+                      <input type="checkbox" checked={!hidden.includes(l.key)} onChange={() => toggle(l.key)} />
+                      <span className="box-cb" aria-hidden="true"><Icon name="check" /></span>
+                      {l.label}
+                    </label>
+                  </li>
+                ))}
+              </ul>
+              <p className="meta hint-line">Tipp: In eine freie Stelle klicken, um dort etwas einzutragen.</p>
+            </section>
+          </aside>
+        </div>
+      </main>
+
+      {dialog && (
+        <EventDialog
+          key={JSON.stringify(dialog)}
+          target={dialog}
+          onClose={() => setDialog(null)}
+          onDone={(msg) => {
+            setDialog(null)
+            setToast(msg)
+          }}
+        />
+      )}
+      {toast && <div className="toast" role="status"><span>{toast}</span></div>}
+    </>
+  )
+}

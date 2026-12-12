@@ -1,21 +1,27 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 
+import { type StudyBlock, useCalendar, useSaveBlock } from '../../api/calendar'
 import { useCourses, useWeakTopics } from '../../api/courses'
-import { useMe, useTaskCounts, useTasks, useToggleTask } from '../../api/queries'
+import { useMe, useTasks, useToggleTask } from '../../api/queries'
 import type { Course, Task } from '../../api/types'
 import { Icon } from '../../components/Icon'
 import { addDays, fmtTime, isSameDay, startOfDay, startOfWeek } from '../../lib/dates'
+import { dayKey } from '../calendar/model'
 import { courseColor, PRIORITY_LABEL } from '../../lib/labels'
 import { useNow } from '../../lib/useNow'
 import { TaskDialog } from '../tasks/TaskDialog'
 import { daysUntil, LEVEL_LABEL } from '../learn/format'
-import { DayTimeline } from './DayTimeline'
+import { type CalItem, toItems } from '../calendar/model'
+import { DayTimeline, type TimelineEntry } from './DayTimeline'
 
 const PRIO_ORDER = { high: 0, mid: 1, low: 2 } as const
 
 /** Überfällig = Fälligkeit vor heute (wie im Backend und auf der Aufgaben-Seite). */
 const fromEarlierDay = (t: Task, now: Date) => !!t.due_at && new Date(t.due_at) < startOfDay(now)
+
+/** URL-Zusatz für die Tagesansicht im Kalender (heute braucht keinen) */
+const dayKeyOf = (d: Date, now: Date) => (isSameDay(d, now) ? '' : `&datum=${dayKey(d)}`)
 
 function greeting(now: Date): string {
   const h = now.getHours()
@@ -31,8 +37,9 @@ export function TodayPage() {
   const me = useMe()
   const today = useTasks({ view: 'today', status: 'all' })
   const week = useTasks({ view: 'week', status: 'done' })
-  const counts = useTaskCounts()
   const courses = useCourses()
+  const dayStart = startOfDay(now)
+  const cal = useCalendar(dayStart, addDays(dayStart, 1))
   const toggle = useToggleTask()
   const [creating, setCreating] = useState(false)
   const [toast, setToast] = useState<string | null>(null)
@@ -74,6 +81,27 @@ export function TodayPage() {
     [tasks],
   )
 
+  const calItems = useMemo(
+    () => toItems(cal.data, courses.data ?? []).filter((i) => i.kind !== 'deadline'),
+    [cal.data, courses.data],
+  )
+  const toEntry = (i: CalItem): TimelineEntry => ({
+    key: i.key, title: i.title, sub: i.sub, start: i.start, end: i.allDay ? null : i.end, color: i.color, done: i.done || i.skipped,
+    onOpen: () => navigate(`/kalender?ansicht=tag${dayKeyOf(i.start, now)}`),
+  })
+  const timeline: TimelineEntry[] = [
+    ...calItems.filter((i) => !i.allDay).map(toEntry),
+    ...tasks
+      .filter((t) => t.due_at && !t.due_all_day && isSameDay(new Date(t.due_at), now))
+      .map((t) => ({
+        key: `t:${t.id}`, title: t.title, sub: t.course ? t.course.short_name || t.course.name : null,
+        start: new Date(t.due_at!), end: null, color: 'var(--cat-task)', done: t.done,
+        onOpen: () => navigate(`/aufgaben?aufgabe=${t.id}`),
+      })),
+  ]
+  const allDayEntries = calItems.filter((i) => i.allDay).map(toEntry)
+  const events = calItems.filter((i) => i.kind === 'event')
+
   const name = me.data?.display_name?.split(' ')[0]
   const dateLabel = now.toLocaleDateString('de-AT', { weekday: 'long', day: 'numeric', month: 'long' })
 
@@ -110,15 +138,14 @@ export function TodayPage() {
         <Stats
           openCount={open.length}
           doneCount={done.length}
-          overdue={counts.data?.overdue ?? 0}
-          weekOpen={counts.data?.week ?? 0}
+          events={events}
           courses={courses.data}
           now={now}
           loading={today.isPending}
         />
 
         <div className="today-grid">
-          <DayTimeline tasks={tasks} now={now} onOpen={(t) => navigate(`/aufgaben?aufgabe=${t.id}`)} />
+          <DayTimeline entries={timeline} allDay={allDayEntries} now={now} />
 
           <section className="card pad today-list" aria-labelledby="todo-h">
             <div className="card-h">
@@ -141,7 +168,7 @@ export function TodayPage() {
             )}
           </section>
 
-          <NextStudy courses={courses.data} now={now} />
+          <NextStudy courses={courses.data} now={now} blocks={(cal.data?.study_blocks ?? [])} />
           <WeekDone tasks={week.data ?? []} now={now} />
         </div>
       </main>
@@ -164,17 +191,17 @@ export function TodayPage() {
 // ---------- Kennzahlen oben ----------
 
 function Stats({
-  openCount, doneCount, overdue, weekOpen, courses, now, loading,
+  openCount, doneCount, events, courses, now, loading,
 }: {
   openCount: number
   doneCount: number
-  overdue: number
-  weekOpen: number
+  events: CalItem[]
   courses: Course[] | undefined
   now: Date
   loading: boolean
 }) {
   const total = openCount + doneCount
+  const upcoming = events.find((e) => !e.allDay && e.start >= now) ?? events.find((e) => e.allDay)
   const withTopics = (courses ?? []).filter((c) => c.topics_total > 0)
   const progress = withTopics.length
     ? Math.round(withTopics.reduce((n, c) => n + c.progress, 0) / withTopics.length)
@@ -192,10 +219,12 @@ function Stats({
         <div className="bar" aria-hidden="true"><i style={{ width: `${total ? (100 * doneCount) / total : 0}%` }} /></div>
       </div>
       <div className="stat">
-        <div className="lab"><Icon name="cal" />Diese Woche</div>
-        <div className="val"><span className="num">{weekOpen}</span><span className="u">offen</span></div>
-        <div className={`sub${overdue ? ' warn' : ''}`}>
-          {overdue ? <Link to="/aufgaben?ansicht=ueberfaellig">{overdue} überfällig</Link> : 'nichts überfällig'}
+        <div className="lab"><Icon name="cal" />Termine</div>
+        <div className="val"><span className="num">{events.length}</span><span className="u">heute</span></div>
+        <div className="sub">
+          {upcoming
+            ? <>nächster <b className="num-in">{upcoming.allDay ? 'ganztägig' : fmtTime(upcoming.start)}</b> · <Link to="/kalender">{upcoming.title}</Link></>
+            : events.length ? 'keine weiteren heute' : <Link to="/kalender">Termin eintragen</Link>}
         </div>
       </div>
       <div className="stat">
@@ -276,8 +305,34 @@ function TodoItem({ task: t, now, onToggle }: { task: Task; now: Date; onToggle:
 
 // ---------- Als Nächstes lernen ----------
 
-function NextStudy({ courses, now }: { courses: Course[] | undefined; now: Date }) {
+function NextStudy({ courses, now, blocks }: { courses: Course[] | undefined; now: Date; blocks: StudyBlock[] }) {
   const weak = useWeakTopics(1)
+  const save = useSaveBlock()
+  const next = blocks
+    .filter((b) => b.status === 'planned' && new Date(b.ends_at) > now)
+    .sort((a, b) => a.starts_at.localeCompare(b.starts_at))[0]
+  if (next) {
+    const c = courses?.find((x) => x.id === next.course_id)
+    const running = new Date(next.starts_at) <= now
+    return (
+      <section className="focus-card">
+        <div>
+          <div className="eyebrow">
+            {running ? 'Lernblock läuft' : 'Nächster Lernblock'} · {fmtTime(new Date(next.starts_at))} – {fmtTime(new Date(next.ends_at))}
+          </div>
+          <h3>{c ? c.name : next.title}</h3>
+          <p>{c ? next.title : 'ohne Kurs'}</p>
+        </div>
+        <div className="acts">
+          <button className="btn btn-primary" disabled={save.isPending}
+            onClick={() => save.mutate({ id: next.id, input: { status: 'done' } })}>
+            <Icon name="check" />Erledigt
+          </button>
+          <Link className="btn btn-ghost" to="/kalender">Verschieben</Link>
+        </div>
+      </section>
+    )
+  }
   const topic = weak.data?.[0]
   const course = topic ? courses?.find((c) => c.id === topic.course_id) : undefined
   const days = course?.exam_at ? daysUntil(course.exam_at, now) : null
