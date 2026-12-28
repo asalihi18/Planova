@@ -57,6 +57,6 @@ export function linkWhen(t: LinkTarget): string | null {
 export function linkHref(t: LinkTarget): string {
   if (t.kind === 'task') return `/aufgaben?aufgabe=${t.target_id}`
   if (t.kind === 'note') return `/notizen/${t.target_id}`
-  // Serien: heutige Woche, sonst der Tag des Eintrags
-  return t.at && !t.recurring ? `/kalender?ansicht=tag&datum=${dayKey(new Date(t.at))}` : '/kalender'
+  // Serien: heutige Woche; sonst der Tag, mit geöffnetem Eintrag
+  return t.at && !t.recurring ? `/kalender?ansicht=tag&datum=${dayKey(new Date(t.at))}&eintrag=${t.target_id}` : '/kalender'
 }

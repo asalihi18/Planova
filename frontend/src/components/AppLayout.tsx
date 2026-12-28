@@ -1,12 +1,29 @@
+import { useCallback, useEffect, useState } from 'react'
 import { Outlet } from 'react-router'
 
+import { SearchPalette } from '../features/search/SearchPalette'
 import { Sidebar } from './Sidebar'
 
 export function AppLayout() {
+  const [searching, setSearching] = useState(false)
+  const close = useCallback(() => setSearching(false), [])
+
+  // ⌘K öffnet und schließt die Suche – außer ein anderer Dialog ist offen, dort könnte Ungespeichertes stehen
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (!(e.metaKey || e.ctrlKey) || e.altKey || e.shiftKey || e.key.toLowerCase() !== 'k') return
+      e.preventDefault()
+      if (!document.querySelector('dialog[open]:not(.palette)')) setSearching((s) => !s)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
+
   return (
     <div className="shell">
-      <Sidebar />
+      <Sidebar onSearch={() => setSearching(true)} />
       <Outlet />
+      {searching && <SearchPalette onClose={close} />}
     </div>
   )
 }

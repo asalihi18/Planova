@@ -1,5 +1,4 @@
-import { type FormEvent, useEffect, useState } from 'react'
-import { NavLink, useNavigate, useSearchParams } from 'react-router'
+import { NavLink } from 'react-router'
 
 import { useCourses } from '../api/courses'
 import { useHabits } from '../api/habits'
@@ -7,18 +6,10 @@ import { useMe, useTaskCounts } from '../api/queries'
 import { useAuth } from '../auth/useAuth'
 import { courseColor } from '../lib/labels'
 import { useTheme } from '../lib/theme'
-import { Icon, type IconName, Star } from './Icon'
+import { Icon, Star } from './Icon'
+import { NAV } from './nav'
 
-const NAV: { to: string; label: string; icon: IconName }[] = [
-  { to: '/heute', label: 'Heute', icon: 'home' },
-  { to: '/aufgaben', label: 'Aufgaben', icon: 'tasks' },
-  { to: '/kalender', label: 'Kalender', icon: 'cal' },
-  { to: '/lernen', label: 'Lernen', icon: 'learn' },
-  { to: '/notizen', label: 'Notizen', icon: 'notes' },
-  { to: '/routinen', label: 'Routinen', icon: 'flame' },
-]
-
-export function Sidebar() {
+export function Sidebar({ onSearch }: { onSearch: () => void }) {
   const { data: counts } = useTaskCounts()
   const { data: courses } = useCourses()
   const { data: me } = useMe()
@@ -26,7 +17,6 @@ export function Sidebar() {
   const habitsOpen = habits?.habits.filter((h) => h.due_today && !h.done_today).length ?? 0
   const { session, signOut } = useAuth()
   const { dark, toggle } = useTheme()
-  const [params] = useSearchParams()
 
   const name = me?.display_name || session?.user.email?.split('@')[0] || ' '
   const sub = [me?.study_program, me?.semester_no ? `${me.semester_no}. Semester` : null].filter(Boolean).join(' · ')
@@ -38,7 +28,9 @@ export function Sidebar() {
         <b>PLANOVA</b>
       </div>
 
-      <SearchBox key={params.get('q') ?? ''} initial={params.get('q') ?? ''} />
+      <button className="side-search" onClick={onSearch} aria-haspopup="dialog" aria-keyshortcuts="Meta+K Control+K">
+        <Icon name="search" size={16} />Suchen<kbd className="kbd">⌘K</kbd>
+      </button>
 
       <nav className="nav" aria-label="Hauptnavigation">
         {NAV.map((item) => (
@@ -90,44 +82,5 @@ export function Sidebar() {
         </div>
       </div>
     </aside>
-  )
-}
-
-/** Suche: filtert vorerst die Aufgaben (später globale Suche mit ⌘K). */
-function SearchBox({ initial }: { initial: string }) {
-  const navigate = useNavigate()
-  const [value, setValue] = useState(initial)
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-        e.preventDefault()
-        document.getElementById('side-search')?.focus()
-      }
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [])
-
-  const submit = (e: FormEvent) => {
-    e.preventDefault()
-    const q = value.trim()
-    navigate(q ? `/aufgaben?q=${encodeURIComponent(q)}` : '/aufgaben')
-  }
-
-  return (
-    <form className="side-search" role="search" onSubmit={submit}>
-      <Icon name="search" size={16} />
-      <label htmlFor="side-search" className="sr-only">Aufgaben suchen</label>
-      <input
-        id="side-search"
-        type="search"
-        placeholder="Suchen"
-        value={value}
-        onChange={(e) => setValue(e.target.value)}
-        onKeyDown={(e) => e.key === 'Escape' && (e.currentTarget.blur(), setValue(''))}
-      />
-      <kbd className="kbd">⌘K</kbd>
-    </form>
   )
 }

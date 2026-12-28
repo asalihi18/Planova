@@ -11,6 +11,7 @@ import './styles/today.css'
 import './styles/calendar.css'
 import './styles/habits.css'
 import './styles/notes.css'
+import './styles/search.css'
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { StrictMode } from 'react'

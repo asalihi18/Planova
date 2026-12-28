@@ -38,6 +38,12 @@ function useLayers() {
   return { hidden, toggle }
 }
 
+function editTarget(item: CalItem): DialogTarget {
+  return item.kind === 'event'
+    ? { mode: 'edit', kind: 'event', event: item.source as CalEvent }
+    : { mode: 'edit', kind: 'block', block: item.source as StudyBlock }
+}
+
 export function CalendarPage() {
   const [params, setParams] = useSearchParams()
   const navigate = useNavigate()
@@ -64,6 +70,23 @@ export function CalendarPage() {
   )
 
   const [dialog, setDialog] = useState<DialogTarget | null>(null)
+  // Aus Suche und Notizen: ?eintrag=ID öffnet den Eintrag, auch wenn seine Ebene ausgeblendet ist
+  const linkedId = params.get('eintrag')
+  const linked = useMemo(() => {
+    const item = linkedId ? toItems(cal.data, courses).find((i) => i.id === linkedId && i.kind !== 'deadline') : undefined
+    return item ? editTarget(item) : null
+  }, [linkedId, cal.data, courses])
+  const target = dialog ?? linked
+  const closeDialog = () => {
+    setDialog(null)
+    if (!linkedId) return
+    setParams((p) => {
+      const q = new URLSearchParams(p)
+      q.delete('eintrag')
+      return q
+    }, { replace: true })
+  }
+
   const [toast, setToast] = useState<string | null>(null)
   useEffect(() => {
     if (!toast) return
@@ -107,8 +130,7 @@ export function CalendarPage() {
 
   const open = (item: CalItem) => {
     if (item.kind === 'deadline') navigate(`/aufgaben?aufgabe=${item.id}`)
-    else if (item.kind === 'event') setDialog({ mode: 'edit', kind: 'event', event: item.source as CalEvent })
-    else setDialog({ mode: 'edit', kind: 'block', block: item.source as StudyBlock })
+    else setDialog(editTarget(item))
   }
   const create = (s: Date, allDay: boolean) => setDialog({ mode: 'create', kind: 'event', start: s, allDay })
   const pickDay = (d: Date) => go({ ansicht: 'tag', datum: d })
@@ -181,13 +203,13 @@ export function CalendarPage() {
         </div>
       </main>
 
-      {dialog && (
+      {target && (
         <EventDialog
-          key={JSON.stringify(dialog)}
-          target={dialog}
-          onClose={() => setDialog(null)}
+          key={dialog ? JSON.stringify(dialog) : linkedId}
+          target={target}
+          onClose={closeDialog}
           onDone={(msg) => {
-            setDialog(null)
+            closeDialog()
             setToast(msg)
           }}
         />

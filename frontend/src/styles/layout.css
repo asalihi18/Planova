@@ -11,13 +11,11 @@
 .brand { display: flex; align-items: center; gap: 10px; padding: 0 12px; margin-bottom: 28px }
 .brand b { font-family: var(--serif); font-weight: 600; font-size: 17px; letter-spacing: .22em; color: var(--text) }
 .side-search {
-  display: flex; align-items: center; gap: 10px; height: 38px; padding: 0 12px; margin-bottom: 20px;
+  display: flex; align-items: center; gap: 10px; height: 38px; flex: none; text-align: left; padding: 0 12px; margin-bottom: 20px;
   border-radius: var(--r-sm); background: var(--surface); box-shadow: var(--shadow-1); color: var(--text-3); font-size: 13px;
 }
-.side-search:focus-within { box-shadow: 0 0 0 1.5px var(--text-2) inset }
-.side-search input { flex: 1; min-width: 0; border: 0; background: transparent; outline: none; color: var(--text) }
-.side-search input::placeholder { color: var(--text-3) }
-.side-search input::-webkit-search-cancel-button { display: none }
+.side-search:hover { color: var(--text-2) }
+.side-search .kbd { margin-left: auto }
 .kbd { font-family: inherit; font-size: 11px; font-weight: 600; color: var(--text-3); border: 1px solid var(--border); border-radius: 5px; padding: 1px 5px; background: var(--bg) }
 
 .nav { display: flex; flex-direction: column; gap: 2px }

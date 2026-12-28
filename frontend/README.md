@@ -28,7 +28,7 @@ Vite leitet alle Anfragen an `/api/…` an das Backend weiter, deshalb gibt es k
 src/
   main.tsx              Router, Query-Client, Schriften und Styles
   styles/               tokens.css (Farben aus dem Design, hell/dunkel), base.css, layout.css, tasks.css
-  api/                  client.ts (fetch + Fehler), types.ts, queries.ts (Aufgaben, Profil), courses.ts (Kurse, Themen), calendar.ts, habits.ts, notes.ts (mit automatischem Speichern)
+  api/                  client.ts (fetch + Fehler), types.ts, queries.ts (Aufgaben, Profil), courses.ts (Kurse, Themen), calendar.ts, habits.ts, notes.ts (mit automatischem Speichern), search.ts
   auth/                 Sitzung (AuthProvider, useAuth) und Schutz der Seiten
   components/           Seitenleiste, Icons, Platzhalter
   features/auth/        Anmelden, Registrieren, Passwort vergessen/neu, Datenschutz
@@ -38,6 +38,7 @@ src/
   features/calendar/    Kalender: Woche/Tag/Monat, Mini-Monat, Ebenen, Dialog für Termine und Lernblöcke
   features/habits/      Routinen: Streak, 26-Wochen-Übersicht, Wochentabelle, Dialog, Karte für „Heute“
   features/notes/       Notizen: Liste, Editor (Tiptap, gespeichert als Markdown), Tags, Verknüpfungen
+  features/search/      Suchfenster (⌘K) über alle Bereiche
   lib/                  Datumsformate, Beschriftungen, Dunkelmodus
 ```
 
@@ -55,7 +56,7 @@ Sonst führen die Links aus Bestätigungs- und Passwort-Mails ins Leere.
 
 ## Bedienung
 
-- **N** legt etwas Neues an (Aufgabe, im Kalender einen Termin, bei Routinen eine Routine, bei Notizen eine Notiz), **Esc** schließt Dialog oder Detail-Panel, **⌘K** springt in die Suche.
+- **N** legt etwas Neues an (Aufgabe, im Kalender einen Termin, bei Routinen eine Routine, bei Notizen eine Notiz), **Esc** schließt Dialog oder Detail-Panel, **⌘K** (Windows: Strg+K) öffnet die Suche, dort wählen **↑ ↓** und **Enter** einen Treffer.
 - Filter stehen in der Adresse (`/aufgaben?ansicht=heute&kurs=…`) und lassen sich als Lesezeichen speichern.
 - Der Dunkelmodus folgt dem System, bis man ihn in der Seitenleiste umschaltet.
 - Schriften (Inter Tight, Playfair Display) werden mitgeliefert, nicht von Google geladen.

@@ -27,8 +27,8 @@ _EMPHASIS = re.compile(r"(?<![\w*])\*(?=\S)(.+?)(?<=\S)\*(?![\w*])|(?<![\w_])_(?
 _ESCAPE = re.compile(r"\\([\\`*_{}\[\]()#+\-.!>~|])")
 
 
-def excerpt(markdown: str, length: int = EXCERPT_LENGTH) -> str:
-    """Erste Zeilen als einfacher Text, ohne Markdown-Zeichen."""
+def plain_text(markdown: str) -> str:
+    """Markdown als einfacher Text in einer Zeile."""
     parts = []
     for line in markdown.splitlines():
         if re.fullmatch(r"\s*(?:```.*|-{3,}|\*{3,}|_{3,})\s*", line):
@@ -40,7 +40,12 @@ def excerpt(markdown: str, length: int = EXCERPT_LENGTH) -> str:
         line = _ESCAPE.sub(r"\1", line).replace("&nbsp;", " ").replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&")
         if line.strip():
             parts.append(" ".join(line.split()))
-    text = " ".join(parts)
+    return " ".join(parts)
+
+
+def excerpt(markdown: str, length: int = EXCERPT_LENGTH) -> str:
+    """Die ersten Zeilen für die Vorschau in der Liste."""
+    text = plain_text(markdown)
     if len(text) <= length:
         return text
     return text[:length].rsplit(" ", 1)[0].rstrip(" ,.;:") + " …"

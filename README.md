@@ -32,4 +32,5 @@ Dann http://localhost:5173 öffnen.
 - ✅ Kalender: Woche, Tag, Monat; Termine mit Wiederholung (z. B. wöchentliche Vorlesungen), Lernblöcke, Fristen
 - ✅ Routinen: täglich oder als Wochenziel, Abhaken, Streaks, Quote, Übersicht der letzten 26 Wochen; auch auf der Heute-Seite
 - ✅ Notizen: Editor mit Überschriften, Listen und Checklisten, automatisches Speichern, Anheften, Tags, Suche, Kurse und Verknüpfungen mit Aufgaben, Terminen, Lernblöcken und anderen Notizen
-- ⏳ Bilder in Notizen, Fokus-Timer, Suche, Profil, Handy-Navigation, Uni-Kalender (.ics) importieren
+- ✅ Suche (⌘K): Aufgaben, Termine, Notizen, Kurse und Routinen in einem Fenster, komplett mit der Tastatur bedienbar
+- ⏳ Bilder in Notizen, Fokus-Timer, Profil, Handy-Navigation, Uni-Kalender (.ics) importieren

@@ -119,6 +119,18 @@ Aufbau: `routers/` (HTTP) → `services/` (Logik) → `repositories/` (Datenbank
 - Verknüpfungen zwischen zwei Notizen sind auf beiden Seiten sichtbar.
 - Gesucht wird in Titel, Text und Tags, auch nach Wortteilen und Wortformen (deutsche Volltextsuche).
 
+## Suche-API
+
+| Methode | Pfad | Zweck |
+|---|---|---|
+| GET | `/search?q=` | Durchsucht alle Bereiche; Treffer gruppiert nach `tasks`, `calendar`, `notes`, `courses`, `habits` |
+
+- Jedes Wort muss im Eintrag vorkommen, egal wo: `netze übung` findet „Übung 4“ im Kurs „Netze“. Durchsucht werden auch
+  Beschreibungen, Teilaufgaben, Orte, Tags, Vortragende und Themen.
+- Reihenfolge: genau der Titel, Titelanfang, im Titel, sonst im Text. Erledigtes steht hinten, kommende Termine vor vergangenen.
+- Pro Bereich höchstens 20 Treffer; `total` zählt alle. Serien zeigen den nächsten Termin.
+- Alles läuft in einer einzigen Datenbankabfrage (`app/repositories/search.py`).
+
 ## Tests
 
 ```bash

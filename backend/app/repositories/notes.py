@@ -22,6 +22,21 @@ LINK_COLUMN = {
 }
 
 
+def visible_text():
+    """Notiztext, wie man ihn sieht: Der Editor maskiert Sonderzeichen (a\\_b, &lt;)."""
+    text = func.replace(Note.content, "\\", "")
+    for entity, char in (("&lt;", "<"), ("&gt;", ">"), ("&amp;", "&")):
+        text = func.replace(text, entity, char)
+    return text
+
+
+def german_match(q: str):
+    """Deutsche Volltextsuche über den Index: findet andere Wortformen (Wahlen → Wahl)."""
+    german = literal_column("'german'")
+    document = func.to_tsvector(german, func.coalesce(Note.title, "") + " " + func.coalesce(Note.content, ""))
+    return document.op("@@")(func.websearch_to_tsquery(german, q))
+
+
 class NoteRepository:
     def __init__(self, db: Session, user_id: uuid.UUID):
         self.db = db
@@ -44,21 +59,12 @@ class NoteRepository:
         if q and q.strip():
             text = q.strip()
             pattern = f"%{_escape_like(text)}%"
-            # Wortstämme über den Index (Wahlen → Wahl), Wortteile über LIKE (Log → Prolog)
-            german = literal_column("'german'")
-            document = func.to_tsvector(
-                german, func.coalesce(Note.title, "") + " " + func.coalesce(Note.content, "")
-            )
-            # Der Editor maskiert Sonderzeichen (a\\_b, &lt;) – im sichtbaren Text suchen
-            visible = func.replace(Note.content, "\\", "")
-            for entity, char in (("&lt;", "<"), ("&gt;", ">"), ("&amp;", "&")):
-                visible = func.replace(visible, entity, char)
             stmt = stmt.where(
                 or_(
                     Note.title.ilike(pattern, escape="\\"),
-                    visible.ilike(pattern, escape="\\"),
+                    visible_text().ilike(pattern, escape="\\"),
                     Note.content.ilike(pattern, escape="\\"),
-                    document.op("@@")(func.websearch_to_tsquery(german, text)),
+                    german_match(text),
                     Note.id.in_(self._notes_with_tag(Tag.name.ilike(f"%{_escape_like(text.lstrip('#'))}%", escape="\\"))),
                 )
             )
