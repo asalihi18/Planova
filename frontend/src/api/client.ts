@@ -49,11 +49,10 @@ async function parseError(res: Response): Promise<ApiError> {
   return new ApiError(res.status, `Fehler ${res.status}`)
 }
 
-export async function api<T>(
-  method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE',
-  path: string,
-  options: { body?: unknown; query?: Query; signal?: AbortSignal } = {},
-): Promise<T> {
+type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
+interface Options { body?: unknown; query?: Query; signal?: AbortSignal }
+
+async function request(method: Method, path: string, options: Options): Promise<Response> {
   // getSession() erneuert ein abgelaufenes Token automatisch
   const { data } = await supabase.auth.getSession()
   const headers: Record<string, string> = {}
@@ -77,6 +76,23 @@ export async function api<T>(
     await supabase.auth.signOut({ scope: 'local' })
   }
   if (!res.ok) throw await parseError(res)
+  return res
+}
+
+export async function api<T>(method: Method, path: string, options: Options = {}): Promise<T> {
+  const res = await request(method, path, options)
   if (res.status === 204) return undefined as T
   return (await res.json()) as T
+}
+
+/** Datei laden und im Browser speichern. Ein einfacher Link ginge nicht, weil das Login-Token mitmuss. */
+export async function download(path: string, query: Query, filename: string): Promise<void> {
+  const url = URL.createObjectURL(await (await request('GET', path, { query })).blob())
+  const link = document.createElement('a')
+  link.href = url
+  link.download = filename
+  document.body.append(link)
+  link.click()
+  link.remove()
+  window.setTimeout(() => URL.revokeObjectURL(url), 60_000)      // Safari braucht die Adresse noch kurz
 }

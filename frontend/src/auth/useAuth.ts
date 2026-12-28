@@ -7,7 +7,9 @@ export interface AuthState {
   loading: boolean
   /** Nutzer kam über einen „Passwort zurücksetzen“-Link */
   recovery: boolean
+  /** nur auf diesem Gerät */
   signOut: () => Promise<void>
+  signOutEverywhere: () => Promise<void>
 }
 
 export const AuthContext = createContext<AuthState | null>(null)

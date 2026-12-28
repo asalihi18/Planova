@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router'
 
 import { type SearchArea, type SearchHit, useSearch } from '../../api/search'
 import { Icon, type IconName } from '../../components/Icon'
-import { NAV } from '../../components/nav'
+import { NAV, SETTINGS } from '../../components/nav'
 import { courseColor } from '../../lib/labels'
 import { AREA_LABEL, hitHref, hitWhen, KIND, searchWords, splitMatches, stateLabel } from './format'
 
@@ -49,7 +49,7 @@ export function SearchPalette({ onClose }: { onClose: () => void }) {
 
   // Ein Bereich ohne Treffer kann nicht ausgewählt bleiben
   const shownArea = result?.groups.some((g) => g.area === area) ? area : null
-  const pages = NAV.filter((n) => n.label.toLowerCase().startsWith(wanted.toLowerCase()))
+  const pages = [...NAV, SETTINGS].filter((n) => n.label.toLowerCase().startsWith(wanted.toLowerCase()))
 
   const groups: { key: string; title: string; total?: number; hidden?: number; area?: SearchArea; items: Item[] }[] = []
   if (pages.length && !shownArea) {

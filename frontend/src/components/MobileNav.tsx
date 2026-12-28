@@ -3,7 +3,7 @@ import { Link, NavLink } from 'react-router'
 
 import { useTheme } from '../lib/theme'
 import { Icon, Star } from './Icon'
-import { NAV } from './nav'
+import { NAV, SETTINGS } from './nav'
 import { useAccount, useBadges } from './useShell'
 
 /** Fünf Tabs haben Platz; Notizen stehen oben in der Leiste und im Menü. */
@@ -68,6 +68,7 @@ function Menu({ onClose }: { onClose: () => void }) {
       </div>
       <div className="m-rows">
         <Link to="/notizen" onClick={onClose}><Icon name="notes" />Notizen<Icon name="chev-r" /></Link>
+        <Link to={SETTINGS.to} onClick={onClose}><Icon name={SETTINGS.icon} />{SETTINGS.label}<Icon name="chev-r" /></Link>
         <button className="mode" role="switch" aria-checked={dark} onClick={toggle}>
           <Icon name="moon" />Dunkelmodus<i className="switch" />
         </button>

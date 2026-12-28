@@ -143,6 +143,19 @@ Aufbau: `routers/` (HTTP) → `services/` (Logik) → `repositories/` (Datenbank
 - Doppelt gesendete Strecken (gleicher `started_at`) werden nur einmal gespeichert, die App darf also gefahrlos wiederholen.
 - Eine Strecke dauert höchstens 3 Stunden. Zeit für eine Aufgabe zählt auch in `tracked_minutes` der Aufgabe.
 
+## Konto-API
+
+| Methode | Pfad | Zweck |
+|---|---|---|
+| GET | `/me` | Eigenes Profil |
+| PATCH | `/me` | Profil ändern (nur mitgeschickte Felder): Name, Studiengang, Semester, ECTS, Ziel-Schnitt, Wochenziel, Zeitzone |
+| GET | `/me/export?format=json` | Alle eigenen Daten; `csv` liefert ein ZIP mit einer Datei je Tabelle |
+| POST | `/me/delete` | Konto endgültig löschen; `email` muss zur Bestätigung stimmen |
+
+- Neue Tabellen mit `user_id` sind im Export automatisch dabei.
+- Beim Löschen wird die Zeile in `auth.users` entfernt, die Datenbank löscht alles andere mit (`ON DELETE CASCADE`). Ein geheimer Supabase-Schlüssel ist dafür nicht nötig.
+- E-Mail und Passwort ändert das Frontend direkt bei Supabase, das Backend sieht sie nicht.
+
 ## Tests
 
 ```bash

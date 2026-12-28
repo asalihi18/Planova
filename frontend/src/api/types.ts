@@ -136,6 +136,7 @@ export interface Profile {
   ects_goal: number
   target_grade: number | null
   weekly_study_goal_minutes: number
-  theme: 'light' | 'dark' | 'auto'
   timezone: string
 }
+
+export type ProfileInput = Partial<Omit<Profile, 'id'>>

@@ -5,7 +5,7 @@ import { MiniTimer } from '../features/focus/MiniTimer'
 import { courseColor } from '../lib/labels'
 import { useTheme } from '../lib/theme'
 import { Icon, Star } from './Icon'
-import { NAV } from './nav'
+import { NAV, SETTINGS } from './nav'
 import { useAccount, useBadges } from './useShell'
 
 export function Sidebar({ onSearch }: { onSearch: () => void }) {
@@ -60,11 +60,13 @@ export function Sidebar({ onSearch }: { onSearch: () => void }) {
           <i className="switch" />
         </button>
         <div className="me">
-          <div className="avatar">{initial}</div>
-          <div className="who">
-            <b>{name}</b>
-            <span>{sub}</span>
-          </div>
+          <NavLink to={SETTINGS.to} title="Profil und Einstellungen">
+            <div className="avatar">{initial}</div>
+            <div className="who">
+              <b>{name}</b>
+              <span>{sub}</span>
+            </div>
+          </NavLink>
           <button className="logout" onClick={signOut} aria-label="Abmelden" title="Abmelden">
             <Icon name="logout" size={18} />
           </button>

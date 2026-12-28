@@ -9,3 +9,6 @@ export const NAV: { to: string; label: string; icon: IconName }[] = [
   { to: '/notizen', label: 'Notizen', icon: 'notes' },
   { to: '/routinen', label: 'Routinen', icon: 'flame' },
 ]
+
+/** Erreichbar über das Profil; in der Suche steht die Seite bei den anderen. */
+export const SETTINGS = { to: '/einstellungen', label: 'Einstellungen', icon: 'sliders' } as const

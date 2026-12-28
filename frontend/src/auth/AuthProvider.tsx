@@ -39,7 +39,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       loading,
       recovery,
       signOut: async () => {
-        await supabase.auth.signOut()
+        await supabase.auth.signOut({ scope: 'local' })
+        queryClient.clear()
+      },
+      signOutEverywhere: async () => {
+        const { error } = await supabase.auth.signOut({ scope: 'global' })
+        if (error) throw error
         queryClient.clear()
       },
     }),

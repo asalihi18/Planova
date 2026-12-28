@@ -48,6 +48,7 @@ src/
   features/notes/       Notizen: Liste, Editor (Tiptap, gespeichert als Markdown), Tags, Verknüpfungen
   features/focus/       Fokus-Timer: timer.ts (Regeln), FocusProvider (läuft in der ganzen App), Seite, kleine Anzeige, Lernzeit
   features/search/      Suchfenster (⌘K) über alle Bereiche
+  features/settings/    Einstellungen: Profil und Ziele, Design, Zeitzone, Konto, Export
   lib/                  Datumsformate, Beschriftungen, Dunkelmodus
 ```
 
@@ -68,5 +69,6 @@ Sonst führen die Links aus Bestätigungs- und Passwort-Mails ins Leere.
 - **N** legt etwas Neues an (Aufgabe, im Kalender einen Termin, bei Routinen eine Routine, bei Notizen eine Notiz), **Esc** schließt Dialog oder Detail-Panel, **⌘K** (Windows: Strg+K) öffnet die Suche, dort wählen **↑ ↓** und **Enter** einen Treffer.
 - **Fokus-Timer:** „Fokus starten“ gibt es bei Lernblöcken, Kursen, Themen und Aufgaben. Auf der Seite startet und hält die **Leertaste** an. Der Timer läuft beim Wechseln der Seite und nach dem Neuladen weiter; Strecken unter einer Minute werden nicht gespeichert. Ohne Verbindung wartet die Lernzeit im Browser und wird später gesendet.
 - Filter stehen in der Adresse (`/aufgaben?ansicht=heute&kurs=…`) und lassen sich als Lesezeichen speichern.
-- Der Dunkelmodus folgt dem System, bis man ihn in der Seitenleiste umschaltet (am Handy im Menü oben rechts).
+- **Einstellungen** öffnet ein Klick auf den eigenen Namen unten links (am Handy: Menü oben rechts).
+- Das Design (Hell, Dunkel, Auto) gilt pro Gerät; „Auto“ folgt dem System.
 - Schriften (Inter Tight, Playfair Display) werden mitgeliefert, nicht von Google geladen.

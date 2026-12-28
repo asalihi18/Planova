@@ -13,6 +13,7 @@ import './styles/habits.css'
 import './styles/notes.css'
 import './styles/search.css'
 import './styles/focus.css'
+import './styles/settings.css'
 import './styles/mobile.css'
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -36,6 +37,7 @@ import { HabitsPage } from './features/habits/HabitsPage'
 import { CourseDetailPage } from './features/learn/CourseDetailPage'
 import { LearnPage } from './features/learn/LearnPage'
 import { NotesRoute } from './features/notes/NotesRoute'
+import { SettingsPage } from './features/settings/SettingsPage'
 import { TasksPage } from './features/tasks/TasksPage'
 import { TodayPage } from './features/today/TodayPage'
 import { supabaseConfigured } from './lib/supabase'
@@ -61,6 +63,7 @@ const router = createBrowserRouter([
     children: [
       { index: true, element: <Navigate to="/heute" replace /> },
       { path: 'aufgaben', element: <TasksPage /> },
+      { path: 'einstellungen', element: <SettingsPage /> },
       { path: 'fokus', element: <FocusPage /> },
       { path: 'heute', element: <TodayPage /> },
       { path: 'kalender', element: <CalendarPage /> },

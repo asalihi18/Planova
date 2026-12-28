@@ -64,6 +64,9 @@ export function LoginPage() {
         <p className="meta">Melde dich an, um deinen Tag zu planen.</p>
       </div>
 
+      {params.has('geloescht') && (
+        <div className="banner-note soft" role="status"><Icon name="check" />Dein Konto und alle Daten wurden gelöscht.</div>
+      )}
       <form className="auth-form" onSubmit={signIn} noValidate>
         {errors.form && <div className="banner-note" role="alert"><Icon name="alert" />{errors.form}</div>}
 

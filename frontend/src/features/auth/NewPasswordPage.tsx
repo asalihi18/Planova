@@ -8,7 +8,7 @@ import { AuthLayout, Field } from './AuthLayout'
 import { authMessage, passwordOk } from './messages'
 import { PasswordInput } from './PasswordInput'
 
-/** Ziel des „Passwort zurücksetzen“-Links (oder später aus den Einstellungen). */
+/** Ziel des „Passwort zurücksetzen“-Links ; angemeldet ändert man es in den Einstellungen. */
 export function NewPasswordPage() {
   const { session, loading } = useAuth()
   const navigate = useNavigate()

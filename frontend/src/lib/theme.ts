@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react'
 
-type Theme = 'light' | 'dark' | 'auto'
+export type Theme = 'light' | 'dark' | 'auto'
 const KEY = 'planova-theme'
 const media = window.matchMedia('(prefers-color-scheme: dark)')
 const listeners = new Set<() => void>()
@@ -19,11 +19,20 @@ function apply() {
 apply()
 media.addEventListener('change', apply)
 
-function toggle() {
-  theme = dark ? 'light' : 'dark'
+export function setTheme(next: Theme) {
+  theme = next
   localStorage.setItem(KEY, theme)
   apply()
 }
+
+const toggle = () => setTheme(dark ? 'light' : 'dark')
+
+// Umgeschaltet in einem anderen Tab
+window.addEventListener('storage', (e) => {
+  if (e.key !== KEY) return
+  theme = (e.newValue as Theme | null) ?? 'auto'
+  apply()
+})
 
 function subscribe(notify: () => void) {
   listeners.add(notify)
@@ -32,5 +41,5 @@ function subscribe(notify: () => void) {
 
 /** Dunkelmodus: folgt dem System, bis man ihn selbst umschaltet. Ein Zustand für alle Schalter. */
 export function useTheme() {
-  return { dark: useSyncExternalStore(subscribe, () => dark), toggle }
+  return { dark: useSyncExternalStore(subscribe, () => dark), theme: useSyncExternalStore(subscribe, () => theme), toggle }
 }

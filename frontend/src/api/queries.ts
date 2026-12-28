@@ -2,7 +2,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 
 import { api } from './client'
-import type { Profile, Task, TaskCounts, TaskFilters, TaskInput } from './types'
+import type { Profile, ProfileInput, Task, TaskCounts, TaskFilters, TaskInput } from './types'
 
 export const keys = {
   tasks: ['tasks'] as const,
@@ -51,6 +51,19 @@ export function useMe() {
     queryKey: keys.me,
     queryFn: ({ signal }) => api<Profile>('GET', '/me', { signal }),
     staleTime: 5 * 60_000,
+  })
+}
+
+export function useUpdateMe() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (changes: ProfileInput) => api<Profile>('PATCH', '/me', { body: changes }),
+    onSuccess: (me, changes) => {
+      qc.setQueryData(keys.me, me)
+      // Mit der Zeitzone verschiebt sich „heute“ überall, das Wochenziel steht bei der Lernzeit
+      if (changes.timezone) return qc.invalidateQueries()
+      if (changes.weekly_study_goal_minutes) return qc.invalidateQueries({ queryKey: ['focus'] })
+    },
   })
 }
 

@@ -14,8 +14,15 @@ function write(key: string, value: unknown) {
   else localStorage.setItem(key, JSON.stringify(value))
 }
 
+const prefixOf = (uid: string) => `planova-focus:${uid}`
+
+/** Nach dem Löschen des Kontos nichts im Browser zurücklassen */
+export function forgetFocus(uid: string) {
+  Object.keys(localStorage).filter((k) => k.startsWith(prefixOf(uid))).forEach((k) => localStorage.removeItem(k))
+}
+
 export function focusStorage(uid: string) {
-  const prefix = `planova-focus:${uid}`
+  const prefix = prefixOf(uid)
   const timerKey = `${prefix}:timer`
   const settingsKey = `${prefix}:settings`
   const queueKey = `${prefix}:queue`

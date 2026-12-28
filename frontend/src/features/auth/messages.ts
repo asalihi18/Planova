@@ -18,6 +18,8 @@ export function authMessage(error: unknown): string {
     case 'over_email_send_rate_limit':
     case 'over_request_rate_limit':
       return 'Zu viele Versuche. Bitte warte ein paar Minuten.'
+    case 'reauthentication_needed':
+      return 'Melde dich bitte einmal ab und wieder an, dann klappt die Änderung.'
     case 'otp_expired':
       return 'Der Link ist abgelaufen. Fordere bitte einen neuen an.'
     case 'otp_disabled':

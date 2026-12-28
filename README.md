@@ -35,4 +35,5 @@ Dann http://localhost:5173 öffnen.
 - ✅ Suche (⌘K): Aufgaben, Termine, Notizen, Kurse und Routinen in einem Fenster, komplett mit der Tastatur bedienbar
 - ✅ Handy: Tab-Leiste unten, Menü, Dialoge als Blatt von unten, Kalender mit drei Tagen oder Monat mit Punkten
 - ✅ Fokus-Timer: Pomodoro mit Pausen für Kurse, Themen, Aufgaben und Lernblöcke; Lernzeit pro Tag, Woche und Kurs
-- ⏳ Bilder in Notizen, Profil, Uni-Kalender (.ics) importieren
+- ✅ Profil und Einstellungen: Studium und Ziele, Design, Zeitzone, E-Mail und Passwort ändern, Daten herunterladen, Konto löschen
+- ⏳ Bilder in Notizen, Erinnerungen, Uni-Kalender (.ics) importieren
