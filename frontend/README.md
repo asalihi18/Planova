@@ -28,7 +28,7 @@ Vite leitet alle Anfragen an `/api/…` an das Backend weiter, deshalb gibt es k
 src/
   main.tsx              Router, Query-Client, Schriften und Styles
   styles/               tokens.css (Farben aus dem Design, hell/dunkel), base.css, layout.css, tasks.css
-  api/                  client.ts (fetch + Fehler), types.ts, queries.ts (Aufgaben, Profil), courses.ts (Kurse, Themen), calendar.ts, habits.ts
+  api/                  client.ts (fetch + Fehler), types.ts, queries.ts (Aufgaben, Profil), courses.ts (Kurse, Themen), calendar.ts, habits.ts, notes.ts (mit automatischem Speichern)
   auth/                 Sitzung (AuthProvider, useAuth) und Schutz der Seiten
   components/           Seitenleiste, Icons, Platzhalter
   features/auth/        Anmelden, Registrieren, Passwort vergessen/neu, Datenschutz
@@ -37,6 +37,7 @@ src/
   features/today/       Heute (Startseite): Kennzahlen, Zeitleiste „Dein Tag“, Liste zum Abhaken, Routinen, Wochenbilanz
   features/calendar/    Kalender: Woche/Tag/Monat, Mini-Monat, Ebenen, Dialog für Termine und Lernblöcke
   features/habits/      Routinen: Streak, 26-Wochen-Übersicht, Wochentabelle, Dialog, Karte für „Heute“
+  features/notes/       Notizen: Liste, Editor (Tiptap, gespeichert als Markdown), Tags, Verknüpfungen
   lib/                  Datumsformate, Beschriftungen, Dunkelmodus
 ```
 
@@ -54,7 +55,7 @@ Sonst führen die Links aus Bestätigungs- und Passwort-Mails ins Leere.
 
 ## Bedienung
 
-- **N** legt etwas Neues an (Aufgabe, im Kalender einen Termin, bei Routinen eine Routine), **Esc** schließt Dialog oder Detail-Panel, **⌘K** springt in die Suche.
+- **N** legt etwas Neues an (Aufgabe, im Kalender einen Termin, bei Routinen eine Routine, bei Notizen eine Notiz), **Esc** schließt Dialog oder Detail-Panel, **⌘K** springt in die Suche.
 - Filter stehen in der Adresse (`/aufgaben?ansicht=heute&kurs=…`) und lassen sich als Lesezeichen speichern.
 - Der Dunkelmodus folgt dem System, bis man ihn in der Seitenleiste umschaltet.
 - Schriften (Inter Tight, Playfair Display) werden mitgeliefert, nicht von Google geladen.

@@ -102,6 +102,23 @@ Außerdem: `GET /me` (eigenes Profil inkl. ECTS-Ziel).
 
 Aufbau: `routers/` (HTTP) → `services/` (Logik) → `repositories/` (Datenbank), Formate in `schemas/`.
 
+## Notizen-API
+
+| Methode | Pfad | Zweck |
+|---|---|---|
+| GET | `/notes?q=&pinned=&course_id=&tag=` | Liste mit Textauszug: angeheftete zuerst, dann zuletzt geändert |
+| POST | `/notes` | Anlegen, alle Felder optional |
+| GET · PATCH · DELETE | `/notes/{id}` | Notiz mit Text (Markdown), Tags und Verknüpfungen lesen, ändern, löschen |
+| GET | `/notes/tags` | Verwendete Tags mit Anzahl |
+| GET | `/notes/{id}/link-targets?q=` | Vorschläge zum Verknüpfen: Aufgaben, Termine, Lernblöcke, Notizen |
+| POST | `/notes/{id}/links` | Verknüpfen (`kind`: task · event · study_block · note, `target_id`) |
+| DELETE | `/notes/{id}/links/{link_id}` | Verknüpfung entfernen |
+
+- Tags werden vereinheitlicht (`#Kapitel 7` → `kapitel-7`); `tags` in PATCH ersetzt die ganze Liste, unbenutzte Tags verschwinden.
+- Nur Titel und Text ändern `updated_at`. Anheften, Kurs und Tags lassen die Reihenfolge unter „Zuletzt“ gleich.
+- Verknüpfungen zwischen zwei Notizen sind auf beiden Seiten sichtbar.
+- Gesucht wird in Titel, Text und Tags, auch nach Wortteilen und Wortformen (deutsche Volltextsuche).
+
 ## Tests
 
 ```bash

@@ -10,6 +10,7 @@ import './styles/learn.css'
 import './styles/today.css'
 import './styles/calendar.css'
 import './styles/habits.css'
+import './styles/notes.css'
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { StrictMode } from 'react'
@@ -20,7 +21,6 @@ import { ApiError } from './api/client'
 import { AuthProvider } from './auth/AuthProvider'
 import { GuestOnly, RequireAuth } from './auth/RequireAuth'
 import { AppLayout } from './components/AppLayout'
-import { ComingSoon } from './components/ComingSoon'
 import { SetupHint } from './components/SetupHint'
 import { ForgotPasswordPage } from './features/auth/ForgotPasswordPage'
 import { LoginPage } from './features/auth/LoginPage'
@@ -31,6 +31,7 @@ import { CalendarPage } from './features/calendar/CalendarPage'
 import { HabitsPage } from './features/habits/HabitsPage'
 import { CourseDetailPage } from './features/learn/CourseDetailPage'
 import { LearnPage } from './features/learn/LearnPage'
+import { NotesRoute } from './features/notes/NotesRoute'
 import { TasksPage } from './features/tasks/TasksPage'
 import { TodayPage } from './features/today/TodayPage'
 import { supabaseConfigured } from './lib/supabase'
@@ -60,7 +61,7 @@ const router = createBrowserRouter([
       { path: 'kalender', element: <CalendarPage /> },
       { path: 'lernen', element: <LearnPage /> },
       { path: 'lernen/:id', element: <CourseDetailPage /> },
-      { path: 'notizen', element: <ComingSoon title="Notizen" icon="notes" /> },
+      { path: 'notizen/:id?', element: <NotesRoute /> },
       { path: 'routinen', element: <HabitsPage /> },
       { path: '*', element: <Navigate to="/heute" replace /> },
     ],

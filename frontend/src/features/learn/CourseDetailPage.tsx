@@ -3,12 +3,14 @@ import { Link, useNavigate, useParams } from 'react-router'
 
 import { useCourse, useTopicActions } from '../../api/courses'
 import { ApiError } from '../../api/client'
+import { useNotes } from '../../api/notes'
 import { useTasks } from '../../api/queries'
 import type { CourseDetail, Level, Topic } from '../../api/types'
 import { Icon } from '../../components/Icon'
 import { dueLabel } from '../../lib/dates'
 import { courseColor } from '../../lib/labels'
 import { useNow } from '../../lib/useNow'
+import { noteDate } from '../notes/format'
 import { CourseDialog } from './CourseDialog'
 import { daysUntil, fmtEcts, fmtNumber, LEVEL_LABEL } from './format'
 import { LevelBars } from './LevelBars'
@@ -53,7 +55,10 @@ export function CourseDetailPage() {
         <ProgressHero course={c} />
         <div className="course-cols">
           <Topics course={c} />
-          <CourseTasks course={c} />
+          <div className="course-side">
+            <CourseTasks course={c} />
+            <CourseNotes course={c} />
+          </div>
         </div>
       </main>
       {editing && (
@@ -272,6 +277,36 @@ function CourseTasks({ course }: { course: CourseDetail }) {
             </li>
           ))}
           {list.length > 6 && <li className="meta more">+ {list.length - 6} weitere</li>}
+        </ul>
+      )}
+    </section>
+  )
+}
+
+function CourseNotes({ course }: { course: CourseDetail }) {
+  const notes = useNotes({ course_id: course.id })
+  const list = notes.data?.items ?? []
+  return (
+    <section className="card pad" aria-labelledby="cnotes-h">
+      <div className="card-h">
+        <h2 className="h-card" id="cnotes-h">Notizen</h2>
+        <Link className="link" to={`/notizen?kurs=${course.id}`}>Alle<Icon name="chev-r" /></Link>
+      </div>
+      {notes.isPending ? (
+        <span className="skeleton" style={{ width: '70%' }} />
+      ) : list.length === 0 ? (
+        <p className="meta">Noch keine Notizen zu diesem Kurs.</p>
+      ) : (
+        <ul className="mini-tasks">
+          {list.slice(0, 5).map((n) => (
+            <li key={n.id}>
+              <Link to={`/notizen/${n.id}?kurs=${course.id}`}>
+                <span className="t">{n.title || 'Ohne Titel'}</span>
+                <span className="meta">{noteDate(n.updated_at)}</span>
+              </Link>
+            </li>
+          ))}
+          {list.length > 5 && <li className="meta more">+ {list.length - 5} weitere</li>}
         </ul>
       )}
     </section>
