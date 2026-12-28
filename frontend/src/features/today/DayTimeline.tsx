@@ -27,9 +27,10 @@ const LEGEND = [
   { label: 'Termin', color: 'var(--cat-event)' },
   { label: 'Lernen', color: 'var(--cat-study)' },
   { label: 'Aufgabe', color: 'var(--cat-task)' },
+  { label: 'Routine', color: 'var(--cat-habit)' },
 ]
 
-/** Zeitleiste des Tages: Termine, Lernblöcke und Aufgaben mit Uhrzeit. */
+/** Zeitleiste des Tages: Termine, Lernblöcke, Aufgaben und Routinen mit Uhrzeit. */
 export function DayTimeline({ entries, allDay, now }: Props) {
   const minutes = (d: Date) => d.getHours() * 60 + d.getMinutes()
   const segs = layoutColumns(

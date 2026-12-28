@@ -2,6 +2,7 @@ import { type FormEvent, useEffect, useState } from 'react'
 import { NavLink, useNavigate, useSearchParams } from 'react-router'
 
 import { useCourses } from '../api/courses'
+import { useHabits } from '../api/habits'
 import { useMe, useTaskCounts } from '../api/queries'
 import { useAuth } from '../auth/useAuth'
 import { courseColor } from '../lib/labels'
@@ -21,6 +22,8 @@ export function Sidebar() {
   const { data: counts } = useTaskCounts()
   const { data: courses } = useCourses()
   const { data: me } = useMe()
+  const { data: habits } = useHabits()
+  const habitsOpen = habits?.habits.filter((h) => h.due_today && !h.done_today).length ?? 0
   const { session, signOut } = useAuth()
   const { dark, toggle } = useTheme()
   const [params] = useSearchParams()
@@ -44,6 +47,9 @@ export function Sidebar() {
             {item.label}
             {item.to === '/aufgaben' && !!counts?.today && (
               <span className="n" aria-label={`${counts.today} heute fällig`}>{counts.today}</span>
+            )}
+            {item.to === '/routinen' && habitsOpen > 0 && (
+              <span className="n" aria-label={`${habitsOpen} heute offen`}>{habitsOpen}</span>
             )}
           </NavLink>
         ))}

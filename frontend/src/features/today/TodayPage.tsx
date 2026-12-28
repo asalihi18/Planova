@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router'
 
 import { type StudyBlock, useCalendar, useSaveBlock } from '../../api/calendar'
 import { useCourses, useWeakTopics } from '../../api/courses'
+import { useHabits } from '../../api/habits'
 import { useMe, useTasks, useToggleTask } from '../../api/queries'
 import type { Course, Task } from '../../api/types'
 import { Icon } from '../../components/Icon'
@@ -12,7 +13,8 @@ import { courseColor, PRIORITY_LABEL } from '../../lib/labels'
 import { useNow } from '../../lib/useNow'
 import { TaskDialog } from '../tasks/TaskDialog'
 import { daysUntil, LEVEL_LABEL } from '../learn/format'
-import { type CalItem, toItems } from '../calendar/model'
+import { type CalItem, combine, toItems } from '../calendar/model'
+import { HabitsCard } from '../habits/HabitsCard'
 import { DayTimeline, type TimelineEntry } from './DayTimeline'
 
 const PRIO_ORDER = { high: 0, mid: 1, low: 2 } as const
@@ -40,6 +42,7 @@ export function TodayPage() {
   const courses = useCourses()
   const dayStart = startOfDay(now)
   const cal = useCalendar(dayStart, addDays(dayStart, 1))
+  const habits = useHabits()
   const toggle = useToggleTask()
   const [creating, setCreating] = useState(false)
   const [toast, setToast] = useState<string | null>(null)
@@ -98,6 +101,13 @@ export function TodayPage() {
         start: new Date(t.due_at!), end: null, color: 'var(--cat-task)', done: t.done,
         onOpen: () => navigate(`/aufgaben?aufgabe=${t.id}`),
       })),
+    ...(habits.data?.habits ?? [])
+      .filter((h) => h.remind_at && (h.due_today || h.done_today))
+      .map((h) => ({
+        key: `h:${h.id}`, title: h.title, sub: h.description,
+        start: combine(habits.data!.today, h.remind_at!.slice(0, 5)), end: null, color: 'var(--cat-habit)', done: h.done_today,
+        onOpen: () => navigate('/routinen'),
+      })),
   ]
   const allDayEntries = calItems.filter((i) => i.allDay).map(toEntry)
   const events = calItems.filter((i) => i.kind === 'event')
@@ -147,26 +157,29 @@ export function TodayPage() {
         <div className="today-grid">
           <DayTimeline entries={timeline} allDay={allDayEntries} now={now} />
 
-          <section className="card pad today-list" aria-labelledby="todo-h">
-            <div className="card-h">
-              <h2 className="h-card" id="todo-h">Heute erledigen</h2>
-              <Link className="link" to="/aufgaben?ansicht=heute">Alle<Icon name="chev-r" /></Link>
-            </div>
-            {today.isPending ? (
-              <div className="todo-skel">{[0, 1, 2].map((i) => <span key={i} className="skeleton" />)}</div>
-            ) : open.length === 0 && done.length === 0 ? (
-              <div className="today-empty">
-                <p><b>Nichts fällig heute.</b></p>
-                <p className="meta">Plane etwas ein oder genieß den freien Tag.</p>
-                <button className="btn btn-ghost" onClick={() => setCreating(true)}><Icon name="plus" />Aufgabe</button>
+          <div className="today-side">
+            <section className="card pad today-list" aria-labelledby="todo-h">
+              <div className="card-h">
+                <h2 className="h-card" id="todo-h">Heute erledigen</h2>
+                <Link className="link" to="/aufgaben?ansicht=heute">Alle<Icon name="chev-r" /></Link>
               </div>
-            ) : (
-              <ul className="todo">
-                {open.length === 0 && <li className="todo-all-done"><Icon name="check" />Alles für heute erledigt.</li>}
-                {[...open, ...done].map((t) => <TodoItem key={t.id} task={t} now={now} onToggle={onToggle} />)}
-              </ul>
-            )}
-          </section>
+              {today.isPending ? (
+                <div className="todo-skel">{[0, 1, 2].map((i) => <span key={i} className="skeleton" />)}</div>
+              ) : open.length === 0 && done.length === 0 ? (
+                <div className="today-empty">
+                  <p><b>Nichts fällig heute.</b></p>
+                  <p className="meta">Plane etwas ein oder genieß den freien Tag.</p>
+                  <button className="btn btn-ghost" onClick={() => setCreating(true)}><Icon name="plus" />Aufgabe</button>
+                </div>
+              ) : (
+                <ul className="todo">
+                  {open.length === 0 && <li className="todo-all-done"><Icon name="check" />Alles für heute erledigt.</li>}
+                  {[...open, ...done].map((t) => <TodoItem key={t.id} task={t} now={now} onToggle={onToggle} />)}
+                </ul>
+              )}
+            </section>
+            <HabitsCard onError={setToast} />
+          </div>
 
           <NextStudy courses={courses.data} now={now} blocks={(cal.data?.study_blocks ?? [])} />
           <WeekDone tasks={week.data ?? []} now={now} />

@@ -82,6 +82,22 @@ In `/docs` kann man über **Authorize** ein Token eintragen, z. B. aus dem Brows
 - **Fristen** sind Aufgaben mit Fälligkeit im Zeitraum (offen und erledigt).
 - Wird ein Lernblock einem anderen Kurs zugeordnet, fällt ein unpassendes Thema weg.
 
+## Routinen-API
+
+| Methode | Pfad | Zweck |
+|---|---|---|
+| GET | `/habits` | Alles für die Seite: Routinen mit Streak und Quote, archivierte, Zusammenfassung, letzte 26 Wochen (`heat`) |
+| POST | `/habits` | Anlegen (`frequency`: daily · weekly; bei weekly `target_per_week` 1–7, optional `preferred_days` 1 = Mo … 7 = So) |
+| PATCH · DELETE | `/habits/{id}` | Ändern, archivieren (`archived: true`) bzw. samt Verlauf löschen |
+| PUT · DELETE | `/habits/{id}/days/{JJJJ-MM-TT}` | Tag abhaken bzw. Haken entfernen; nachtragen geht, Zukunft ergibt `422` |
+
+- **Streak** täglich = Tage in Folge, Wochenziel = Wochen in Folge mit erreichtem Ziel. Heute bzw. die laufende Woche
+  darf noch offen sein. Die Gesamt-Streak zählt Tage mit mindestens einer erledigten Routine.
+- **Quote** = geschafft / vorgesehen, höchstens 26 Wochen. In der laufenden Woche zählt nur als verpasst, was nicht mehr aufzuholen ist.
+- **`due_today`**: tägliche immer; Wochenziele an bevorzugten Tagen oder wenn es ohne heute nicht mehr reicht.
+- `remind_at` ist die Uhrzeit (Ortszeit) für die Anzeige; Benachrichtigungen gibt es noch nicht.
+- Die Rechenregeln stehen in `app/services/habit_stats.py` (ohne Datenbank, eigene Tests).
+
 Außerdem: `GET /me` (eigenes Profil inkl. ECTS-Ziel).
 
 Aufbau: `routers/` (HTTP) → `services/` (Logik) → `repositories/` (Datenbank), Formate in `schemas/`.
@@ -96,6 +112,9 @@ pytest
 Die Tests laufen gegen die Supabase-Datenbank, jeder in einer eigenen Transaktion, die danach
 zurückgerollt wird. Es bleibt nichts zurück. Die Anmeldung wird mit einem
 selbst erzeugten Schlüsselpaar getestet (`tests/test_auth.py`). „Jetzt“ ist in den Tests fest auf Fr 4.12.2026, 11:50 Uhr gesetzt.
+
+Meldet die Datenbank `tenant/user … not found`, ist das Supabase-Projekt vermutlich pausiert (im Gratis-Tarif
+nach etwa einer Woche ohne Nutzung): im Supabase-Dashboard öffnen und wiederherstellen.
 
 ## Datenbank ändern
 

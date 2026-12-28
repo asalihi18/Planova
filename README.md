@@ -30,4 +30,5 @@ Dann http://localhost:5173 öffnen.
 - ✅ Lernen: Kurse anlegen und bearbeiten, Themen mit Lernstand, Fortschritt, Prüfungen, ECTS und Notenschnitt
 - ✅ Heute: Startseite mit Tagesüberblick, Zeitleiste (Termine, Lernblöcke, Aufgaben), nächstem Lernblock und Wochenbilanz
 - ✅ Kalender: Woche, Tag, Monat; Termine mit Wiederholung (z. B. wöchentliche Vorlesungen), Lernblöcke, Fristen
-- ⏳ Notizen, Routinen, Fokus-Timer, Suche, Profil, Handy-Navigation, Uni-Kalender (.ics) importieren
+- ✅ Routinen: täglich oder als Wochenziel, Abhaken, Streaks, Quote, Übersicht der letzten 26 Wochen; auch auf der Heute-Seite
+- ⏳ Notizen, Fokus-Timer, Suche, Profil, Handy-Navigation, Uni-Kalender (.ics) importieren

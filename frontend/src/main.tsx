@@ -9,6 +9,7 @@ import './styles/auth.css'
 import './styles/learn.css'
 import './styles/today.css'
 import './styles/calendar.css'
+import './styles/habits.css'
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { StrictMode } from 'react'
@@ -27,6 +28,7 @@ import { NewPasswordPage } from './features/auth/NewPasswordPage'
 import { PrivacyPage } from './features/auth/PrivacyPage'
 import { RegisterPage } from './features/auth/RegisterPage'
 import { CalendarPage } from './features/calendar/CalendarPage'
+import { HabitsPage } from './features/habits/HabitsPage'
 import { CourseDetailPage } from './features/learn/CourseDetailPage'
 import { LearnPage } from './features/learn/LearnPage'
 import { TasksPage } from './features/tasks/TasksPage'
@@ -59,7 +61,7 @@ const router = createBrowserRouter([
       { path: 'lernen', element: <LearnPage /> },
       { path: 'lernen/:id', element: <CourseDetailPage /> },
       { path: 'notizen', element: <ComingSoon title="Notizen" icon="notes" /> },
-      { path: 'routinen', element: <ComingSoon title="Routinen" icon="flame" /> },
+      { path: 'routinen', element: <HabitsPage /> },
       { path: '*', element: <Navigate to="/heute" replace /> },
     ],
   },

@@ -1,0 +1,132 @@
+/* Bereich „Routinen“ und die Karte auf der Heute-Seite */
+
+.hab-top { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 20px }
+
+/* ---------- Kreise zum Abhaken ---------- */
+.hk {
+  width: 30px; height: 30px; border-radius: 50%; flex: none; display: grid; place-items: center; position: relative;
+  border: 1.6px solid color-mix(in srgb, var(--accent) 45%, transparent); color: var(--text-3);
+  transition: background-color .15s, border-color .15s
+}
+.hk::after { content: ''; position: absolute; inset: -8px -5px }   /* größere Klickfläche */
+.hk svg.i { width: 15px; height: 15px; stroke-width: 2.2 }
+.hk:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft) }
+.hk.today { border-color: var(--accent); border-width: 1.8px }
+.hk.on, .hk.on:hover:not(:disabled) { background: var(--accent); border-color: var(--accent); color: var(--on-accent) }
+.hk.f { border-style: dashed; opacity: .45 }
+
+.streak { display: inline-flex; align-items: baseline; gap: 6px; white-space: nowrap }
+.streak .num { font-size: 15px; font-weight: 600 }
+.streak svg.i { width: 14px; height: 14px; color: var(--accent); align-self: center }
+
+/* ---------- Woche als Kreise ---------- */
+.hwk { display: flex; justify-content: space-between }
+.hwk > div { display: flex; flex-direction: column; align-items: center; gap: 4px }
+.hwk i { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--bg-sunken) }
+.hwk i svg.i { width: 13px; height: 13px; stroke-width: 2.4 }
+.hwk .today i { background: var(--surface); box-shadow: 0 0 0 1.6px var(--accent) inset }
+.hwk i.on, .hwk .today i.on { background: var(--accent); color: var(--on-accent); box-shadow: none }
+.hwk span { font-size: 11px; font-weight: 500; color: var(--text-3) }
+.hwk .today span { color: var(--accent); font-weight: 700 }
+
+/* ---------- Streak-Karte ---------- */
+.streak-card { padding: 20px 22px; display: flex; flex-direction: column }
+.streak-card .row { display: flex; justify-content: space-between; align-items: flex-start }
+.streak-card .eyebrow { display: flex; align-items: center; gap: 6px }
+.streak-card .eyebrow svg.i { width: 14px; height: 14px; color: var(--accent) }
+.streak-card .right { text-align: right }
+.streak-card .right .eyebrow { justify-content: flex-end }
+.streak-card .num { font-size: 20px; font-weight: 600 }
+.streak-card .big { display: flex; align-items: baseline; gap: 6px; margin-top: 10px }
+.streak-card .big .num { font-size: 48px; line-height: 1 }
+.streak-card .mid { margin-top: 12px }
+.streak-card .hwk { margin-top: 22px }
+.streak-card .foot { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--border) }
+.streak-card .foot > div > div + div { margin-top: 4px }
+.streak-card .later { line-height: 28px }
+
+/* ---------- 26 Wochen ---------- */
+.heat-card { padding: 18px 22px 14px; min-width: 0 }
+.heat { display: grid; grid-template-columns: repeat(var(--weeks), minmax(0, 1fr)); grid-template-rows: repeat(7, auto); grid-auto-flow: column; gap: 3px; margin-top: 12px }
+.heat i { aspect-ratio: 1; border-radius: 4px }
+.heat .l0, .heat-l .l0 { background: var(--track) }
+.heat .l1, .heat-l .l1 { background: color-mix(in srgb, var(--accent) 22%, var(--surface)) }
+.heat .l2, .heat-l .l2 { background: color-mix(in srgb, var(--accent) 42%, var(--surface)) }
+.heat .l3, .heat-l .l3 { background: color-mix(in srgb, var(--accent) 68%, var(--surface)) }
+.heat .l4, .heat-l .l4 { background: var(--accent) }
+.heat .f { box-shadow: 0 0 0 1px var(--border) inset }
+.heat .t { box-shadow: 0 0 0 1.5px var(--text) inset }
+.heat-m { display: grid; grid-template-columns: repeat(var(--weeks), minmax(0, 1fr)); gap: 3px; margin-top: 8px; font-size: 11px; color: var(--text-3) }
+.heat-m span { grid-row: 1; width: 0; white-space: nowrap }
+.heat-l { display: flex; justify-content: flex-end; align-items: center; gap: 3px; margin-top: 6px; font-size: 11px; color: var(--text-3) }
+.heat-l i { width: 10px; height: 10px; border-radius: 3px }
+.heat-l i:first-of-type { margin-left: 3px }
+.heat-l i:last-of-type { margin-right: 3px }
+
+/* ---------- Wochentabelle ---------- */
+.hab-table { padding: 18px 24px 8px }
+.hab { display: grid; grid-template-columns: minmax(0, 1.4fr) repeat(7, 34px) 90px 70px; gap: 10px; align-items: center; padding: 12px 0; border-top: 1px solid var(--border); text-align: center }
+.hab.h { padding: 0 0 8px; border-top: 0; font-size: 11px; font-weight: 600; letter-spacing: .04em; color: var(--text-3) }
+.hab.h span:first-child { text-align: left }
+.hab.h .today { color: var(--accent) }
+.hab .hk { justify-self: center }
+.hab .t, .hab-archive .t { text-align: left; min-width: 0; border-radius: var(--r-xs) }
+.hab .t b, .hab-archive .t b { display: block; font-weight: 500; font-size: 14.5px; overflow-wrap: anywhere }
+.hab .t:hover b, .hab-archive .t:hover b { text-decoration: underline }
+.hab .t .meta { display: flex; flex-wrap: wrap; gap: 2px 10px }
+.hab .crs { display: inline-flex; align-items: center; gap: 6px }
+.hab .streak { justify-content: center }
+.hab .num.rate { font-weight: 600 }
+
+.hab-tip { display: flex; gap: 10px; padding: 14px 18px; font-size: 13px; color: var(--text-2); line-height: 1.5 }
+.hab-tip svg.i { width: 18px; height: 18px; color: var(--ol-700) }
+.theme-dark .hab-tip svg.i { color: var(--ol-400) }
+.hab-tip b { color: var(--text) }
+
+.hab-archive summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--text-2); padding: 4px 2px; width: fit-content; border-radius: var(--r-xs) }
+.hab-archive ul { list-style: none; padding: 4px 24px; margin-top: 10px }
+.hab-archive li { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 0 }
+.hab-archive li + li { border-top: 1px solid var(--border) }
+.hab-skel { display: flex; flex-direction: column; gap: 18px; padding: 24px }
+.hab-skel .skeleton { height: 16px }
+
+/* ---------- Dialog ---------- */
+.stepper button { width: 30px; height: 30px; border-radius: 50%; background: var(--bg-sunken); font-size: 17px; font-weight: 500; line-height: 1 }
+.stepper button:disabled { opacity: .4 }
+.stepper output { font-size: 18px; font-weight: 600; min-width: 18px; text-align: center }
+.day-pick { display: flex; gap: 6px }
+.day-pick button { flex: 1; height: 38px; border-radius: 10px; font-size: 13px; font-weight: 600; color: var(--text-2); background: var(--surface); box-shadow: var(--shadow-1) }
+.day-pick button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); box-shadow: none }
+.day-pick button:focus-visible { box-shadow: var(--focus-ring) }
+.hab-acts { display: flex; gap: 8px }
+
+/* ---------- Karte auf „Heute“ ---------- */
+.today-side { display: flex; flex-direction: column; gap: 20px; min-width: 0 }
+.habits-card h2 a { text-decoration: none }
+.habits-card h2 a:hover { text-decoration: underline }
+.habits-card .hwk { margin-top: 14px }
+.habits-card .none { margin-top: 12px }
+.habits-card .none a { color: var(--accent); font-weight: 600 }
+.habit-rows { list-style: none; margin-top: 10px }
+.habit-rows li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--border) }
+.habit-rows .hk { width: 26px; height: 26px }
+.habit-rows .t { min-width: 0 }
+.habit-rows b { display: block; font-weight: 500; font-size: 14px; overflow-wrap: anywhere }
+.habit-rows .done b { color: var(--text-3) }
+
+@media (max-width: 1100px) {
+  .hab-top { grid-template-columns: 1fr }
+  .today-side { order: -1 }   /* schmal: erst die Listen, dann die lange Zeitleiste */
+}
+@media (max-width: 720px) {
+  .hab-table { padding: 14px 16px 6px }
+  .hab { grid-template-columns: repeat(7, 1fr) 62px; gap: 8px 4px }
+  .hab.h span:first-child { display: none }
+  .hab .t { grid-column: 1 / -1 }
+  .hab .streak { justify-content: flex-end }
+  .hab .rate { display: none }
+  .heat { gap: 2px }
+  .heat i { border-radius: 2px }
+  .mf .hab-acts { display: flex }
+  .mf:has(.hab-acts) { flex-wrap: wrap }
+}
