@@ -32,10 +32,10 @@ Dann http://localhost:5173 öffnen.
 - ✅ Kalender: Woche, Tag, Monat; Termine mit Wiederholung (z. B. wöchentliche Vorlesungen), Lernblöcke, Fristen
 - ✅ Routinen: täglich oder als Wochenziel, Abhaken, Streaks, Quote, Übersicht der letzten 26 Wochen; auch auf der Heute-Seite
 - ✅ Notizen: Editor mit Überschriften, Listen und Checklisten, automatisches Speichern, Anheften, Tags, Suche, Kurse und Verknüpfungen mit Aufgaben, Terminen, Lernblöcken und anderen Notizen
+- ✅ Bilder in Notizen: auswählen, einfügen oder hineinziehen, mit Beschreibung und Großansicht
 - ✅ Suche (⌘K): Aufgaben, Termine, Notizen, Kurse und Routinen in einem Fenster, komplett mit der Tastatur bedienbar
 - ✅ Handy: Tab-Leiste unten, Menü, Dialoge als Blatt von unten, Kalender mit drei Tagen oder Monat mit Punkten
 - ✅ Fokus-Timer: Pomodoro mit Pausen für Kurse, Themen, Aufgaben und Lernblöcke; Lernzeit pro Tag, Woche und Kurs
 - ✅ Profil und Einstellungen: Studium und Ziele, Design, Zeitzone, E-Mail und Passwort ändern, Daten herunterladen, Konto löschen
 - ✅ Erinnerungen: Glocke mit Terminen, Lernblöcken, Fristen und Routinen, Hinweise in der App und als Mitteilung, einstellbar
 - ✅ Kalender importieren: per Link oder Datei (.ics), mehrere gleichzeitig, automatischer Abgleich, Zuordnung zu Kursen
-- ⏳ Bilder in Notizen

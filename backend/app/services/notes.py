@@ -22,6 +22,7 @@ EXCERPT_LENGTH = 160
 
 _BLOCK_START = re.compile(r"^\s*(?:#{1,6}\s+|>\s?|[-*+]\s+\[[ xX]\]\s+|[-*+]\s+|\d+[.)]\s+)")
 _LINK = re.compile(r"!?\[([^\]]*)\]\([^)]*\)")
+_IMAGE = re.compile(r"\]\(planova:([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})\)")
 _MARKS = re.compile(r"(\*\*|__|~~|\+\+|==|`)")
 _EMPHASIS = re.compile(r"(?<![\w*])\*(?=\S)(.+?)(?<=\S)\*(?![\w*])|(?<![\w_])_(?=\S)(.+?)(?<=\S)_(?![\w_])")
 _ESCAPE = re.compile(r"\\([\\`*_{}\[\]()#+\-.!>~|])")
@@ -46,9 +47,16 @@ def plain_text(markdown: str) -> str:
 def excerpt(markdown: str, length: int = EXCERPT_LENGTH) -> str:
     """Die ersten Zeilen für die Vorschau in der Liste."""
     text = plain_text(markdown)
+    if not text and _IMAGE.search(markdown):
+        return "Bild"
     if len(text) <= length:
         return text
     return text[:length].rsplit(" ", 1)[0].rstrip(" ,.;:") + " …"
+
+
+def image_ids(markdown: str) -> set[uuid.UUID]:
+    """Die Bilder, die ein Notiztext zeigt."""
+    return {uuid.UUID(i) for i in _IMAGE.findall(markdown)}
 
 
 class NoteService:
@@ -103,6 +111,8 @@ class NoteService:
         self._check_course(data.course_id)
         note = Note(**data.model_dump(exclude={"tags"}))
         self.repo.add(note)
+        if images := image_ids(note.content):
+            self.repo.images_used(images)
         if data.tags:
             self.repo.set_tags(note.id, data.tags)
         self.repo.commit()
@@ -116,8 +126,14 @@ class NoteService:
             self._check_course(changes["course_id"])
         tags = changes.pop("tags", None)
         text_changed = any(f in changes and changes[f] != getattr(note, f) for f in ("title", "content"))
+        before = image_ids(note.content)
+        after = image_ids(changes.get("content", note.content))
         for field, value in changes.items():
             setattr(note, field, value)
+        if added := after - before:
+            self.repo.images_used(added)
+        if removed := before - after:
+            self.repo.images_removed(removed, note.id, self.now)
         if not text_changed:
             self.repo.keep_updated_at(note)
         if tags is not None:
@@ -127,7 +143,10 @@ class NoteService:
         return self._view(note)
 
     def delete(self, note_id: uuid.UUID) -> None:
-        self.repo.delete(self._get_or_404(note_id))
+        note = self._get_or_404(note_id)
+        if images := image_ids(note.content):
+            self.repo.delete_images(images, note.id)
+        self.repo.delete(note)
         self.repo.commit()
 
     # ---------- Verknüpfungen ----------

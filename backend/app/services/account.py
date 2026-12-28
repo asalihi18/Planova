@@ -1,4 +1,5 @@
 """Fachlogik für Profil, Datenexport und Löschen des Kontos."""
+import base64
 import csv
 import io
 import json
@@ -49,10 +50,13 @@ class AccountService:
 
     def export_json(self) -> bytes:
         data = {"app": "Planova", "exported_at": self.now.isoformat(), **self._export()}
+        files = {str(i): base64.b64encode(content).decode() for i, _, content in self.repo.images()}
+        for image in data["note_images"]:
+            image["data_base64"] = files.get(image["id"])
         return json.dumps(data, ensure_ascii=False, indent=2).encode()
 
     def export_csv(self) -> bytes:
-        """ZIP mit einer Datei je Tabelle; Strichpunkt und BOM, damit Excel sie richtig öffnet."""
+        """ZIP mit einer Datei je Tabelle und den Bildern; Strichpunkt und BOM, damit Excel sie richtig öffnet."""
         data = self._export()
         data["profile"] = [data["profile"]]
         buffer = io.BytesIO()
@@ -65,6 +69,9 @@ class AccountService:
                 writer.writeheader()
                 writer.writerows({k: _cell(v) for k, v in row.items()} for row in rows)
                 archive.writestr(f"{name}.csv", "\ufeff" + out.getvalue())
+            for image_id, mime, content in self.repo.images():
+                # Schon komprimiert, noch einmal packen bringt nichts
+                archive.writestr(f"bilder/{image_id}.{mime.removeprefix('image/')}", content, zipfile.ZIP_STORED)
         return buffer.getvalue()
 
     # ---------- Löschen ----------

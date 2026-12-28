@@ -45,7 +45,7 @@ src/
   features/today/       Heute (Startseite): Kennzahlen, Zeitleiste „Dein Tag“, Liste zum Abhaken, Routinen, Wochenbilanz
   features/calendar/    Kalender: Woche/Tag/Monat, Mini-Monat, Ebenen, Dialog für Termine und Lernblöcke, importierte Kalender
   features/habits/      Routinen: Streak, 26-Wochen-Übersicht, Wochentabelle, Dialog, Karte für „Heute“
-  features/notes/       Notizen: Liste, Editor (Tiptap, gespeichert als Markdown), Tags, Verknüpfungen
+  features/notes/       Notizen: Liste, Editor (Tiptap, gespeichert als Markdown), Bilder (vor dem Hochladen verkleinert), Tags, Verknüpfungen
   features/focus/       Fokus-Timer: timer.ts (Regeln), FocusProvider (läuft in der ganzen App), Seite, kleine Anzeige, Lernzeit
   features/search/      Suchfenster (⌘K) über alle Bereiche
   features/reminders/   Erinnerungen: Glocke mit Liste, Hinweise beim Fälligwerden

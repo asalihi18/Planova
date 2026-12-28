@@ -2,6 +2,7 @@ import type { Session } from '@supabase/supabase-js'
 import { useQueryClient } from '@tanstack/react-query'
 import { type ReactNode, useEffect, useMemo, useState } from 'react'
 
+import { forgetUploads } from '../api/images'
 import { supabase } from '../lib/supabase'
 import { AuthContext, type AuthState } from './useAuth'
 
@@ -25,7 +26,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (event === 'PASSWORD_RECOVERY') setRecovery(true)
       if (event === 'USER_UPDATED') setRecovery(false)
       // Beim Ab- oder Kontowechsel keine fremden Daten im Speicher lassen
-      if (event === 'SIGNED_OUT') queryClient.clear()
+      if (event === 'SIGNED_OUT') {
+        queryClient.clear()
+        forgetUploads()
+      }
     })
     return () => {
       active = false

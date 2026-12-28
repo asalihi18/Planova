@@ -15,6 +15,7 @@ from sqlalchemy import (
     ForeignKey,
     Index,
     Integer,
+    LargeBinary,
     Numeric,
     SmallInteger,
     String,
@@ -261,6 +262,19 @@ class Note(IdMixin, OwnedMixin, TimestampMixin, Base):
     content: Mapped[str] = mapped_column(Text, server_default="")       # Markdown
     pinned: Mapped[bool] = mapped_column(Boolean, server_default=FALSE)
     course_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("courses.id", ondelete="SET NULL"))
+
+
+class NoteImage(IdMixin, OwnedMixin, Base):
+    """Bild in einer Notiz. Der Text verweist mit ![Beschreibung](planova:<id>) darauf."""
+    __tablename__ = "note_images"
+
+    mime: Mapped[str] = mapped_column(String(20))
+    size: Mapped[int] = mapped_column(Integer)                           # Bytes
+    data: Mapped[bytes] = mapped_column(LargeBinary, deferred=True)
+    # Seit wann keine Notiz mehr darauf verweist. Erst nach einer Woche wird gelöscht, damit
+    # „Rückgängig“ im Editor das Bild zurückbringt.
+    unused_since: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
 class Tag(IdMixin, OwnedMixin, Base):

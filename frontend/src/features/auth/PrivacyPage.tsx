@@ -10,7 +10,7 @@ export function PrivacyPage() {
         <h1>Datenschutz</h1>
         <p className="meta">Entwurf · Stand Dezember 2026</p>
         <h2>Welche Daten?</h2>
-        <p>E-Mail-Adresse, Vorname und alles, was du in Planova einträgst (Aufgaben, Kurse, Termine, Notizen, Routinen, Lernzeiten).</p>
+        <p>E-Mail-Adresse, Vorname und alles, was du in Planova einträgst (Aufgaben, Kurse, Termine, Notizen samt Bildern, Routinen, Lernzeiten).</p>
         <h2>Wo?</h2>
         <p>Bei Supabase in einem Rechenzentrum in der EU (Irland). Passwörter werden nur verschlüsselt (gehasht) gespeichert.</p>
         <h2>Wofür?</h2>

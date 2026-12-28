@@ -3,12 +3,12 @@ import uuid
 from collections.abc import Iterable
 from datetime import datetime
 
-from sqlalchemy import delete, func, literal_column, or_, select
+from sqlalchemy import Text, and_, cast, delete, func, literal_column, or_, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session, aliased
 from sqlalchemy.orm.attributes import flag_modified
 
-from app.models import Course, Event, Note, NoteLink, NoteTag, StudyBlock, Tag, Task
+from app.models import Course, Event, Note, NoteImage, NoteLink, NoteTag, StudyBlock, Tag, Task
 from app.repositories.tasks import _escape_like
 
 EXCERPT_SOURCE = 800          # so viele Zeichen reichen für die Vorschau in der Liste
@@ -22,9 +22,14 @@ LINK_COLUMN = {
 }
 
 
+def without_image_ids():
+    """Notiztext, in dem die Suche keine Bild-Kennungen findet."""
+    return func.regexp_replace(Note.content, r"\]\(planova:[0-9a-f-]*\)", "]()", "g")
+
+
 def visible_text():
     """Notiztext, wie man ihn sieht: Der Editor maskiert Sonderzeichen (a\\_b, &lt;)."""
-    text = func.replace(Note.content, "\\", "")
+    text = func.replace(without_image_ids(), "\\", "")
     for entity, char in (("&lt;", "<"), ("&gt;", ">"), ("&amp;", "&")):
         text = func.replace(text, entity, char)
     return text
@@ -33,8 +38,13 @@ def visible_text():
 def german_match(q: str):
     """Deutsche Volltextsuche über den Index: findet andere Wortformen (Wahlen → Wahl)."""
     german = literal_column("'german'")
-    document = func.to_tsvector(german, func.coalesce(Note.title, "") + " " + func.coalesce(Note.content, ""))
-    return document.op("@@")(func.websearch_to_tsquery(german, q))
+    query = func.websearch_to_tsquery(german, q)
+
+    def found_in(content):
+        return func.to_tsvector(german, func.coalesce(Note.title, "") + " " + func.coalesce(content, "")).op("@@")(query)
+
+    # Der Index kennt nur den ganzen Text; Treffer in Bild-Kennungen fallen danach weg
+    return and_(found_in(Note.content), found_in(without_image_ids()))
 
 
 class NoteRepository:
@@ -63,7 +73,7 @@ class NoteRepository:
                 or_(
                     Note.title.ilike(pattern, escape="\\"),
                     visible_text().ilike(pattern, escape="\\"),
-                    Note.content.ilike(pattern, escape="\\"),
+                    without_image_ids().ilike(pattern, escape="\\"),
                     german_match(text),
                     Note.id.in_(self._notes_with_tag(Tag.name.ilike(f"%{_escape_like(text.lstrip('#'))}%", escape="\\"))),
                 )
@@ -136,6 +146,38 @@ class NoteRepository:
     def drop_unused_tags(self) -> None:
         used = select(NoteTag.tag_id).where(NoteTag.user_id == self.user_id)
         self.db.execute(delete(Tag).where(Tag.user_id == self.user_id, Tag.id.not_in(used)))
+
+    # ---------- Bilder ----------
+
+    def _used_elsewhere(self, note_id: uuid.UUID):
+        return (
+            select(Note.id)
+            .where(Note.user_id == self.user_id, Note.id != note_id,
+                   Note.content.contains("planova:" + cast(NoteImage.id, Text)))
+            .exists()
+        )
+
+    def images_used(self, ids: set[uuid.UUID]) -> None:
+        self.db.execute(
+            update(NoteImage)
+            .where(NoteImage.user_id == self.user_id, NoteImage.id.in_(ids), NoteImage.unused_since.is_not(None))
+            .values(unused_since=None)
+        )
+
+    def images_removed(self, ids: set[uuid.UUID], note_id: uuid.UUID, now: datetime) -> None:
+        """Nicht mehr in dieser Notiz: vormerken, außer eine andere zeigt das Bild noch."""
+        self.db.execute(
+            update(NoteImage)
+            .where(NoteImage.user_id == self.user_id, NoteImage.id.in_(ids), ~self._used_elsewhere(note_id))
+            .values(unused_since=now)
+        )
+
+    def delete_images(self, ids: set[uuid.UUID], note_id: uuid.UUID) -> None:
+        self.db.execute(
+            delete(NoteImage)
+            .where(NoteImage.user_id == self.user_id, NoteImage.id.in_(ids), ~self._used_elsewhere(note_id))
+            .execution_options(synchronize_session=False)
+        )
 
     # ---------- Verknüpfungen ----------
 

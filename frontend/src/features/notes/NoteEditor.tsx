@@ -1,15 +1,18 @@
 import { TaskItem, TaskList } from '@tiptap/extension-list'
 import { Placeholder } from '@tiptap/extensions'
-import { Markdown } from '@tiptap/markdown'
 import { type Editor, EditorContent, useEditor, useEditorState } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
-import { type FormEvent, type ReactNode, useEffect, useRef, useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
+import { type DragEvent, type FormEvent, type ReactNode, useEffect, useRef, useState } from 'react'
 
+import { uploadImage } from '../../api/images'
 import { hasDraft, type Note, type SaveState, useAutosave, useDeleteNote, useUpdateNote } from '../../api/notes'
 import type { Course } from '../../api/types'
 import { Icon, type IconName } from '../../components/Icon'
 import { courseColor } from '../../lib/labels'
 import { cleanTitle, cleanUrl, countWords, fullDate, noteDate } from './format'
+import { insertImages, NoteImage, NoteMarkdown } from './imageNode'
+import { imageFiles, prepareImage } from './images'
 import { LinkedItems } from './LinkedItems'
 import { TagInput } from './TagInput'
 
@@ -24,8 +27,9 @@ const EXTENSIONS = [
     nested: true,
     a11y: { checkboxLabel: (node) => node.textContent || 'Leerer Punkt' },
   }),
+  NoteImage,
   Placeholder.configure({ placeholder: 'Schreib los … „## “ macht eine Überschrift, „- “ eine Liste' }),
-  Markdown,
+  NoteMarkdown,
 ]
 
 interface Props {
@@ -63,6 +67,29 @@ export function NoteEditor({ note, courses, back, focusTitle, onTag, onDeleted }
     },
   })
 
+  const qc = useQueryClient()
+  const [imageError, setImageError] = useState('')
+  const addImages = async (files: File[], at?: number) => {
+    setImageError('')
+    const ids: string[] = []
+    for (const file of files) {
+      try {
+        ids.push(uploadImage(qc, await prepareImage(file)))
+      } catch (err) {
+        setImageError((err as Error).message)
+      }
+    }
+    if (ids.length && editor && !editor.isDestroyed) insertImages(editor, ids, at)
+  }
+  const dropImages = (e: DragEvent) => {
+    if (!editor || editor.view.dragging) return            // Verschieben innerhalb der Notiz macht der Editor selbst
+    const files = imageFiles(e.dataTransfer)
+    if (!files.length) return
+    e.preventDefault()
+    const at = editor.view.posAtCoords({ left: e.clientX, top: e.clientY })?.pos
+    void addImages(files, at ?? editor.state.doc.content.size)
+  }
+
   // Neuerer Stand vom Server (z. B. am Handy geändert): übernehmen, solange hier nichts Ungespeichertes liegt
   useEffect(() => {
     if (!editor || hasDraft(note.id)) return
@@ -88,8 +115,17 @@ export function NoteEditor({ note, courses, back, focusTitle, onTag, onDeleted }
     <div className="note-grid">
       {back}
       <Toolbar editor={editor} note={note} state={state} onRetry={flush} onDeleted={onDeleted}
+        onImages={addImages} imageError={imageError} onImageErrorSeen={() => setImageError('')}
         onPin={() => update.mutate({ pinned: !note.pinned })} />
-      <div className="note-main">
+      <div className="note-main" onDropCapture={dropImages}
+        onDragOver={(e) => e.dataTransfer.types.includes('Files') && e.preventDefault()}
+        onPasteCapture={(e) => {
+          // Aus Word oder Excel kommt zum Text auch ein Bild davon mit: dann zählt der Text
+          const files = imageFiles(e.clipboardData)
+          if (!files.length || e.clipboardData.getData('text/plain').trim()) return
+          e.preventDefault()
+          void addImages(files)
+        }}>
         <label htmlFor="note-title" className="sr-only">Titel</label>
         <textarea
           id="note-title"
@@ -152,12 +188,15 @@ function openUrl(href: string) {
 
 // ---------- Werkzeugleiste ----------
 
-function Toolbar({ editor, note, state, onRetry, onPin, onDeleted }: {
+function Toolbar({ editor, note, state, onRetry, onPin, onImages, imageError, onImageErrorSeen, onDeleted }: {
   editor: Editor | null
   note: Note
   state: SaveState
   onRetry: () => void
   onPin: () => void
+  onImages: (files: File[]) => void
+  imageError: string
+  onImageErrorSeen: () => void
   onDeleted: (title: string) => void
 }) {
   const [linking, setLinking] = useState(false)
@@ -193,6 +232,12 @@ function Toolbar({ editor, note, state, onRetry, onPin, onDeleted }: {
         {tool('Liste', active?.bullet, () => chain().toggleBulletList().run(), 'list')}
         {tool('Checkliste', active?.task, () => chain().toggleTaskList().run(), 'checklist')}
         {tool('Link', active?.link || linking, () => setLinking((v) => !v), 'link')}
+        {tool('Bild einfügen', false, () => document.getElementById('note-image')?.click(), 'image')}
+        <input id="note-image" type="file" accept="image/*" multiple hidden
+          onChange={(e) => {
+            onImages([...(e.target.files ?? [])])
+            e.target.value = ''                    // dasselbe Bild noch einmal wählen können
+          }} />
         {tool('Tag hinzufügen', false, () => document.getElementById('note-tag')?.focus(), 'hash')}
         <span className="end">
           <SaveLabel state={state} updatedAt={note.updated_at} onRetry={onRetry} />
@@ -210,6 +255,12 @@ function Toolbar({ editor, note, state, onRetry, onPin, onDeleted }: {
       </div>
       {linking && editor && (
         <LinkForm editor={editor} href={active?.href ?? ''} onClose={() => setLinking(false)} />
+      )}
+      {imageError && (
+        <div className="link-form" role="alert">
+          <span className="meta err-line">{imageError}</span>
+          <button type="button" className="btn btn-ghost sm" onClick={onImageErrorSeen}>Schließen</button>
+        </div>
       )}
       {del.isError && <p className="meta err-line" role="alert">{del.error.message}</p>}
     </div>

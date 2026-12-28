@@ -135,6 +135,17 @@ Aufbau: `routers/` (HTTP) → `services/` (Logik) → `repositories/` (Datenbank
 - Tags werden vereinheitlicht (`#Kapitel 7` → `kapitel-7`); `tags` in PATCH ersetzt die ganze Liste, unbenutzte Tags verschwinden.
 - Nur Titel und Text ändern `updated_at`. Anheften, Kurs und Tags lassen die Reihenfolge unter „Zuletzt“ gleich.
 - Verknüpfungen zwischen zwei Notizen sind auf beiden Seiten sichtbar.
+
+### Bilder
+
+| Methode | Pfad | Zweck |
+|---|---|---|
+| PUT | `/note-images/{id}` | Bild speichern; Inhalt der Anfrage ist die Datei, die Kennung (UUID) vergibt das Frontend |
+| GET | `/note-images/{id}` | Bild laden |
+
+- Im Notiztext steht `![Beschreibung](planova:<id>)`. Die Bilder liegen in der Datenbank (`note_images`), so gelten dieselben Zugriffsregeln wie überall.
+- Erlaubt sind JPG, PNG, WebP und GIF, erkannt am Inhalt; höchstens 5 MB je Bild und 50 MB je Konto.
+- Bilder, die in keiner Notiz mehr stehen, werden nach einer Woche beim nächsten Hochladen gelöscht (vorher geht noch „Rückgängig“). Mit der Notiz verschwinden ihre Bilder sofort, außer eine andere zeigt sie noch.
 - Gesucht wird in Titel, Text und Tags, auch nach Wortteilen und Wortformen (deutsche Volltextsuche).
 
 ## Suche-API
@@ -183,7 +194,7 @@ darum von selbst. Gespeichert ist nur in `reminder_state`, bis wann alles gesehe
 |---|---|---|
 | GET | `/me` | Eigenes Profil |
 | PATCH | `/me` | Profil ändern (nur mitgeschickte Felder): Name, Studiengang, Semester, ECTS, Ziel-Schnitt, Wochenziel, Zeitzone, Erinnerungen |
-| GET | `/me/export?format=json` | Alle eigenen Daten; `csv` liefert ein ZIP mit einer Datei je Tabelle |
+| GET | `/me/export?format=json` | Alle eigenen Daten; `csv` liefert ein ZIP mit einer Datei je Tabelle und den Bildern |
 | POST | `/me/delete` | Konto endgültig löschen; `email` muss zur Bestätigung stimmen |
 
 - Neue Tabellen mit `user_id` sind im Export automatisch dabei.
@@ -222,7 +233,7 @@ nach etwa einer Woche ohne Nutzung): im Supabase-Dashboard öffnen und wiederher
 | Lernen | `courses`, `topics`, `focus_sessions` |
 | Aufgaben | `tasks`, `subtasks` |
 | Kalender | `events`, `study_blocks`, `calendar_sources` (importierte Kalender) |
-| Notizen | `notes` (mit Volltextsuche), `tags`, `note_tags`, `note_links` |
+| Notizen | `notes` (mit Volltextsuche), `note_images`, `tags`, `note_tags`, `note_links` |
 | Routinen | `habits`, `habit_logs` |
 | Erinnerungen | `reminder_state` (bis wann alles gesehen wurde) |
 

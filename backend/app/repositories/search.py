@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.models import Course, Event, Habit, Note, NoteTag, Profile, StudyBlock, Subtask, Tag, Task, Topic
 from app.repositories.calendar import visible_source
-from app.repositories.notes import german_match, visible_text
+from app.repositories.notes import german_match, visible_text, without_image_ids
 from app.repositories.tasks import _escape_like
 
 SNIPPET_BEFORE = 300        # so viel Text vor und nach der Fundstelle wird geladen
@@ -171,11 +171,11 @@ class SearchRepository:
         def in_tags(pattern):
             return note_tags.where(Tag.name.ilike(pattern, escape="\\")).exists()
 
-        stmt, rank = self._select(Note, title=Note.title, body=Note.content, detail=names, at=Note.updated_at)
+        stmt, rank = self._select(Note, title=Note.title, body=without_image_ids(), detail=names, at=Note.updated_at)
         return (
             stmt.where(
                 or_(
-                    self._all_words(Note.title, visible_text(), Note.content, in_tags, Course.name, Course.short_name),
+                    self._all_words(Note.title, visible_text(), without_image_ids(), in_tags, Course.name, Course.short_name),
                     german_match(" ".join(self.words)),            # andere Wortformen: Wahlen → Wahl
                 )
             )

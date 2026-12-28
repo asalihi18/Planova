@@ -57,14 +57,16 @@ async function request(method: Method, path: string, options: Options): Promise<
   const { data } = await supabase.auth.getSession()
   const headers: Record<string, string> = {}
   if (data.session) headers.Authorization = `Bearer ${data.session.access_token}`
-  if (options.body !== undefined) headers['Content-Type'] = 'application/json'
+  const { body } = options
+  const file = body instanceof Blob
+  if (body !== undefined) headers['Content-Type'] = file ? body.type : 'application/json'
 
   let res: Response
   try {
     res = await fetch(buildUrl(path, options.query), {
       method,
       headers,
-      body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
+      body: file || body === undefined ? body : JSON.stringify(body),
       signal: options.signal,
     })
   } catch (err) {
@@ -83,6 +85,11 @@ export async function api<T>(method: Method, path: string, options: Options = {}
   const res = await request(method, path, options)
   if (res.status === 204) return undefined as T
   return (await res.json()) as T
+}
+
+/** Datei laden, z. B. ein Bild. <img src> ginge nicht, weil das Login-Token mitmuss. */
+export async function load(path: string, signal?: AbortSignal): Promise<Blob> {
+  return (await request('GET', path, { signal })).blob()
 }
 
 /** Datei laden und im Browser speichern. Ein einfacher Link ginge nicht, weil das Login-Token mitmuss. */

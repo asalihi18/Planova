@@ -63,6 +63,7 @@
 .link-form input { flex: 1; min-width: 0; height: 32px; border: 0; outline: none; background: transparent; padding: 0 8px }
 .link-form input:focus-visible { box-shadow: none }
 .link-form .err-line { margin: 0 }
+.link-form > span:first-child { flex: 1; padding: 0 8px }
 
 .note-title { font-family: var(--serif); font-size: 30px; font-weight: 600; line-height: 1.2; letter-spacing: -.01em; border: 0; outline: none; background: transparent; resize: none; width: 100%; margin-top: 8px; field-sizing: content; overflow: hidden }
 .note-title:focus-visible { box-shadow: none }
@@ -109,6 +110,31 @@
 .md li[data-checked] input:checked::after { content: ''; width: 5px; height: 9px; margin-top: -2px; border: solid var(--on-accent); border-width: 0 2px 2px 0; transform: rotate(45deg) }
 .md li[data-checked="true"] > div > p { color: var(--text-3); text-decoration: line-through }
 .md p.is-editor-empty:first-child::before { content: attr(data-placeholder); float: left; height: 0; color: var(--text-3); pointer-events: none }
+
+/* Bilder */
+.note-img { position: relative; width: fit-content; max-width: 100%; margin: 16px 0 }
+.note-img .frame { position: relative; border-radius: 12px; overflow: hidden; background: var(--bg-sunken) }
+.note-img img { display: block; max-width: 100%; max-height: 520px }
+.ProseMirror-focused .note-img.sel .frame { box-shadow: 0 0 0 2.5px var(--accent) }
+.note-img .skeleton { width: min(420px, 70vw); height: 220px }
+.note-img .gone { padding: 22px 18px; font-size: 13.5px; color: var(--text-2); display: flex; align-items: center; gap: 10px; flex-wrap: wrap }
+.note-img .acts { position: absolute; top: 8px; right: 8px; display: flex; gap: 6px; opacity: 0; transition: opacity .12s }
+.note-img:is(:hover, :focus-within, .sel) .acts { opacity: 1 }
+.note-img .acts button { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--surface); color: var(--text-2); box-shadow: var(--shadow-1) }
+.note-img .acts button:hover { color: var(--text) }
+.note-img .acts svg.i { width: 18px; height: 18px }
+.note-img > .meta { margin-top: 6px }
+.note-img figcaption { margin-top: 4px }
+.note-img figcaption input { width: 100%; height: 28px; border: 0; outline: none; background: transparent; padding: 0 2px; border-radius: 6px; font-size: 13px; color: var(--text-2) }
+.note-img figcaption input.no-alt { opacity: 0 }
+.note-img:is(:hover, :focus-within, .sel) figcaption input.no-alt { opacity: 1 }
+.note-img figcaption input::placeholder { color: var(--text-3) }
+.note-img figcaption input:focus { background: var(--bg-sunken); padding: 0 8px }
+@media (hover: none) { .note-img .acts, .note-img figcaption input.no-alt { opacity: 1 } }
+.lightbox { margin: auto; padding: 0; border: 0; background: transparent; max-width: 100vw; max-height: 100dvh; cursor: zoom-out }
+.lightbox::backdrop { background: rgb(0 0 0 / .82) }
+.lightbox img { display: block; max-width: calc(100vw - 24px); max-height: calc(100dvh - 24px); border-radius: 8px }
+.lightbox .icon-btn { position: fixed; top: calc(14px + env(safe-area-inset-top)); right: 14px; background: var(--surface); color: var(--text) }
 
 /* ---------- Details ---------- */
 .note-side { display: flex; flex-direction: column; gap: 12px; padding-top: 14px }
