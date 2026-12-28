@@ -1,25 +1,17 @@
 import { NavLink } from 'react-router'
 
 import { useCourses } from '../api/courses'
-import { useHabits } from '../api/habits'
-import { useMe, useTaskCounts } from '../api/queries'
-import { useAuth } from '../auth/useAuth'
 import { courseColor } from '../lib/labels'
 import { useTheme } from '../lib/theme'
 import { Icon, Star } from './Icon'
 import { NAV } from './nav'
+import { useAccount, useBadges } from './useShell'
 
 export function Sidebar({ onSearch }: { onSearch: () => void }) {
-  const { data: counts } = useTaskCounts()
   const { data: courses } = useCourses()
-  const { data: me } = useMe()
-  const { data: habits } = useHabits()
-  const habitsOpen = habits?.habits.filter((h) => h.due_today && !h.done_today).length ?? 0
-  const { session, signOut } = useAuth()
+  const badges = useBadges()
+  const { name, initial, sub, signOut } = useAccount()
   const { dark, toggle } = useTheme()
-
-  const name = me?.display_name || session?.user.email?.split('@')[0] || ' '
-  const sub = [me?.study_program, me?.semester_no ? `${me.semester_no}. Semester` : null].filter(Boolean).join(' · ')
 
   return (
     <aside className="side">
@@ -37,12 +29,7 @@ export function Sidebar({ onSearch }: { onSearch: () => void }) {
           <NavLink key={item.to} to={item.to} className={({ isActive }) => (isActive ? 'on' : undefined)}>
             <Icon name={item.icon} />
             {item.label}
-            {item.to === '/aufgaben' && !!counts?.today && (
-              <span className="n" aria-label={`${counts.today} heute fällig`}>{counts.today}</span>
-            )}
-            {item.to === '/routinen' && habitsOpen > 0 && (
-              <span className="n" aria-label={`${habitsOpen} heute offen`}>{habitsOpen}</span>
-            )}
+            {!!badges[item.to]?.n && <span className="n" aria-label={badges[item.to].label}>{badges[item.to].n}</span>}
           </NavLink>
         ))}
       </nav>
@@ -71,10 +58,10 @@ export function Sidebar({ onSearch }: { onSearch: () => void }) {
           <i className="switch" />
         </button>
         <div className="me">
-          <div className="avatar">{name.charAt(0).toUpperCase()}</div>
+          <div className="avatar">{initial}</div>
           <div className="who">
             <b>{name}</b>
-            <span>{sub || session?.user.email}</span>
+            <span>{sub}</span>
           </div>
           <button className="logout" onClick={signOut} aria-label="Abmelden" title="Abmelden">
             <Icon name="logout" size={18} />

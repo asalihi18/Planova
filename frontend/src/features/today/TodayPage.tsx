@@ -412,7 +412,7 @@ function WeekDone({ tasks, now }: { tasks: Task[]; now: Date }) {
       </div>
       <div className="wbars" role="img" aria-label={WEEKDAYS.map((d, i) => `${d}: ${perDay[i]}`).join(', ')}>
         {perDay.map((n, i) => (
-          <div key={i} className={`wb${i === todayIdx ? ' today' : ''}${i > todayIdx || !n ? ' empty' : ''}`}>
+          <div key={i} className={`wb${i === todayIdx ? ' today' : ''}${i > todayIdx || !n ? ' no-n' : ''}`}>
             <span className="n">{n || ''}</span>
             <i style={{ height: `${Math.max(n ? 12 : 4, (56 * n) / max)}px` }} />
             <span className="d">{WEEKDAYS[i]}</span>

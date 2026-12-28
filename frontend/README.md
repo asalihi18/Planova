@@ -19,18 +19,26 @@ Vite leitet alle Anfragen an `/api/…` an das Backend weiter, deshalb gibt es k
 | Befehl | Zweck |
 |---|---|
 | `npm run dev` | Entwicklungsserver mit Live-Neuladen |
+| `npm run dev -- --host` | Wie oben, aber auch für das Handy im selben WLAN erreichbar |
 | `npm run build` | Typprüfung und fertige Dateien in `dist/` |
 | `npm run lint` | Code-Prüfung (oxlint) |
+
+## Am Handy ansehen
+
+Am einfachsten im Browser am Computer: Fenster schmal ziehen oder die Geräte-Ansicht der Entwicklertools nutzen.
+Auf dem echten Handy: `npm run dev -- --host` starten und am Handy die angezeigte „Network“-Adresse öffnen
+(gleiches WLAN, nur in einem vertrauten Netz). Dort mit E-Mail und Passwort anmelden; Links aus E-Mails führen
+weiterhin zu `localhost` und funktionieren am Handy nicht.
 
 ## Aufbau
 
 ```
 src/
   main.tsx              Router, Query-Client, Schriften und Styles
-  styles/               tokens.css (Farben aus dem Design, hell/dunkel), base.css, layout.css, tasks.css
+  styles/               tokens.css (Farben aus dem Design, hell/dunkel), base.css, layout.css, je Bereich eine Datei, mobile.css (Handy, wird zuletzt geladen)
   api/                  client.ts (fetch + Fehler), types.ts, queries.ts (Aufgaben, Profil), courses.ts (Kurse, Themen), calendar.ts, habits.ts, notes.ts (mit automatischem Speichern), search.ts
   auth/                 Sitzung (AuthProvider, useAuth) und Schutz der Seiten
-  components/           Seitenleiste, Icons, Platzhalter
+  components/           Seitenleiste, Handy-Navigation (Leiste oben, Tabs unten, Menü), Icons, Platzhalter
   features/auth/        Anmelden, Registrieren, Passwort vergessen/neu, Datenschutz
   features/tasks/       Aufgaben-Seite: Tabelle, Detail-Panel, Dialog, Gruppierung
   features/learn/       Lernen: Übersicht, Kursdetail mit Themen, Kurs-Dialog, Lernstand-Balken
@@ -58,5 +66,5 @@ Sonst führen die Links aus Bestätigungs- und Passwort-Mails ins Leere.
 
 - **N** legt etwas Neues an (Aufgabe, im Kalender einen Termin, bei Routinen eine Routine, bei Notizen eine Notiz), **Esc** schließt Dialog oder Detail-Panel, **⌘K** (Windows: Strg+K) öffnet die Suche, dort wählen **↑ ↓** und **Enter** einen Treffer.
 - Filter stehen in der Adresse (`/aufgaben?ansicht=heute&kurs=…`) und lassen sich als Lesezeichen speichern.
-- Der Dunkelmodus folgt dem System, bis man ihn in der Seitenleiste umschaltet.
+- Der Dunkelmodus folgt dem System, bis man ihn in der Seitenleiste umschaltet (am Handy im Menü oben rechts).
 - Schriften (Inter Tight, Playfair Display) werden mitgeliefert, nicht von Google geladen.

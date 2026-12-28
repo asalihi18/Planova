@@ -56,7 +56,7 @@ export function WeekView({ days, items, now, onOpen, onCreate, onPickDay }: Prop
       </div>
 
       <div className="wk-row wk-allday">
-        <span className="lab">ganztägig</span>
+        <span className="lab">ganz&shy;tägig</span>
         {days.map((d, i) => (
           <div key={d.toISOString()} className="wk-ad" onClick={(e) => e.target === e.currentTarget && onCreate(d, true)}>
             {allDay[i].map((item) => (

@@ -5,6 +5,7 @@ import { type CalEvent, type StudyBlock, useCalendar } from '../../api/calendar'
 import { useCourses } from '../../api/courses'
 import { Icon } from '../../components/Icon'
 import { addDays, startOfDay, startOfWeek } from '../../lib/dates'
+import { useNarrow } from '../../lib/useNarrow'
 import { useNow } from '../../lib/useNow'
 import { type DialogTarget, EventDialog } from './EventDialog'
 import { MiniMonth } from './MiniMonth'
@@ -48,18 +49,21 @@ export function CalendarPage() {
   const [params, setParams] = useSearchParams()
   const navigate = useNavigate()
   const now = useNow()
+  /** Am Handy haben nur drei Tage nebeneinander Platz */
+  const narrow = useNarrow()
   const view: ViewKey = VIEWS.some((v) => v.key === params.get('ansicht')) ? (params.get('ansicht') as ViewKey) : 'woche'
   const date = parseDayKey(params.get('datum')) ?? startOfDay(now)
 
   const { start, end, days } = useMemo(() => {
     if (view === 'tag') return { start: date, end: addDays(date, 1), days: [date] }
     if (view === 'woche') {
+      if (narrow) return { start: date, end: addDays(date, 3), days: [0, 1, 2].map((i) => addDays(date, i)) }
       const mo = startOfWeek(date)
       return { start: mo, end: addDays(mo, 7), days: Array.from({ length: 7 }, (_, i) => addDays(mo, i)) }
     }
     const grid = monthGrid(date)
     return { start: grid[0], end: addDays(grid[41], 1), days: grid }
-  }, [view, date])
+  }, [view, date, narrow])
 
   const cal = useCalendar(start, end)
   const { data: courses = [] } = useCourses('all')
@@ -108,7 +112,7 @@ export function CalendarPage() {
 
   const shift = (dir: -1 | 1) => {
     if (view === 'tag') go({ datum: addDays(date, dir) })
-    else if (view === 'woche') go({ datum: addDays(date, 7 * dir) })
+    else if (view === 'woche') go({ datum: addDays(date, (narrow ? 3 : 7) * dir) })
     else go({ datum: new Date(date.getFullYear(), date.getMonth() + dir, 1) })
   }
 
@@ -135,10 +139,11 @@ export function CalendarPage() {
   const create = (s: Date, allDay: boolean) => setDialog({ mode: 'create', kind: 'event', start: s, allDay })
   const pickDay = (d: Date) => go({ ansicht: 'tag', datum: d })
 
+  const titleDate = view === 'woche' && !narrow ? addDays(start, 3) : date
   const title =
     view === 'tag'
       ? date.toLocaleDateString('de-AT', { weekday: 'long', day: 'numeric', month: 'long' })
-      : `${MONTH.format(view === 'woche' ? addDays(start, 3) : date)} ${(view === 'woche' ? addDays(start, 3) : date).getFullYear()}`
+      : `${MONTH.format(titleDate)} ${titleDate.getFullYear()}`
 
   return (
     <>
@@ -151,7 +156,9 @@ export function CalendarPage() {
           <div className="r cal-tools">
             <div className="seg" role="group" aria-label="Ansicht">
               {VIEWS.map((v) => (
-                <button key={v.key} aria-pressed={view === v.key} onClick={() => go({ ansicht: v.key })}>{v.label}</button>
+                <button key={v.key} aria-pressed={view === v.key} onClick={() => go({ ansicht: v.key })}>
+                  {narrow && v.key === 'woche' ? '3 Tage' : v.label}
+                </button>
               ))}
             </div>
             <button className="icon-btn" onClick={() => shift(-1)} aria-label="Zurück (←)"><Icon name="chev-l" /></button>
@@ -175,7 +182,8 @@ export function CalendarPage() {
         <div className="cal-layout">
           <section className={`card cal-card${cal.isFetching && !cal.isPending ? ' loading' : ''}`} aria-busy={cal.isPending}>
             {view === 'monat' ? (
-              <MonthView month={date} items={items} now={now} onOpen={open} onCreate={create} onPickDay={pickDay} />
+              <MonthView month={date} items={items} now={now} onOpen={open} onPickDay={pickDay}
+                onCreate={narrow ? pickDay : create} />
             ) : (
               <WeekView days={days} items={items} now={now} onOpen={open} onCreate={create} onPickDay={pickDay} />
             )}
@@ -197,7 +205,7 @@ export function CalendarPage() {
                   </li>
                 ))}
               </ul>
-              <p className="meta hint-line">Tipp: In eine freie Stelle klicken, um dort etwas einzutragen.</p>
+              <p className="meta hint-line">Tipp: In eine freie Stelle {narrow ? 'tippen' : 'klicken'}, um dort etwas einzutragen.</p>
             </section>
           </aside>
         </div>

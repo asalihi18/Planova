@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Outlet } from 'react-router'
 
 import { SearchPalette } from '../features/search/SearchPalette'
+import { TabBar, TopBar } from './MobileNav'
 import { Sidebar } from './Sidebar'
 
 export function AppLayout() {
@@ -19,10 +20,13 @@ export function AppLayout() {
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
+  const search = () => setSearching(true)
   return (
     <div className="shell">
-      <Sidebar onSearch={() => setSearching(true)} />
+      <Sidebar onSearch={search} />
+      <TopBar onSearch={search} />
       <Outlet />
+      <TabBar />
       {searching && <SearchPalette onClose={close} />}
     </div>
   )

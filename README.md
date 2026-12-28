@@ -33,4 +33,5 @@ Dann http://localhost:5173 öffnen.
 - ✅ Routinen: täglich oder als Wochenziel, Abhaken, Streaks, Quote, Übersicht der letzten 26 Wochen; auch auf der Heute-Seite
 - ✅ Notizen: Editor mit Überschriften, Listen und Checklisten, automatisches Speichern, Anheften, Tags, Suche, Kurse und Verknüpfungen mit Aufgaben, Terminen, Lernblöcken und anderen Notizen
 - ✅ Suche (⌘K): Aufgaben, Termine, Notizen, Kurse und Routinen in einem Fenster, komplett mit der Tastatur bedienbar
-- ⏳ Bilder in Notizen, Fokus-Timer, Profil, Handy-Navigation, Uni-Kalender (.ics) importieren
+- ✅ Handy: Tab-Leiste unten, Menü, Dialoge als Blatt von unten, Kalender mit drei Tagen oder Monat mit Punkten
+- ⏳ Bilder in Notizen, Fokus-Timer, Profil, Uni-Kalender (.ics) importieren

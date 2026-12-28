@@ -93,22 +93,25 @@
 
 /* ---------- Diese Woche ---------- */
 .week-done .card-h .num { font-size: 18px; color: var(--text) }
-.wbars { display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; margin-top: 12px; align-items: end }
+.wbars { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; margin-top: 12px; align-items: end }
 .wb { display: flex; flex-direction: column; align-items: center; gap: 6px }
 .wb i { width: 100%; max-width: 34px; border-radius: 6px; background: var(--ol-400); display: block }
 .wb.today i { background: var(--ol-600) }
-.wb.empty i { background: var(--track) }
+.wb.no-n i { background: var(--track) }
 .wb .n { font-size: 11.5px; color: var(--text-2); min-height: 14px; font-variant-numeric: tabular-nums }
 .wb .d { font-size: 12px; color: var(--text-3) }
 .wb.today .d { color: var(--accent); font-weight: 700 }
 
 @media (max-width: 1100px) {
-  .today-grid { grid-template-columns: 1fr }
+  .today-grid { grid-template-columns: minmax(0, 1fr) }
   .stats { grid-template-columns: repeat(2, 1fr); row-gap: 18px }
   .stat:nth-child(3) { border-left: 0 }
 }
 @media (max-width: 560px) {
-  .stats { grid-template-columns: 1fr }
-  .stat + .stat { border-left: 0; border-top: 1px solid var(--border); padding-top: 16px }
+  .stats { row-gap: 0; padding: 0 }
+  .stat { padding: 16px; gap: 8px }
+  .stat .val .num { font-size: 28px }
+  .stat:nth-child(n + 3) { border-top: 1px solid var(--border) }
+  .day .card-h { flex-wrap: wrap; gap: 6px 14px }
   .focus-card { flex-direction: column; align-items: flex-start }
 }

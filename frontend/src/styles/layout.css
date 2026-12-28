@@ -1,7 +1,8 @@
 /* ==========================================================
    App-Rahmen: Seitenleiste · Inhalt · Detail-Panel
    ========================================================== */
-.shell { display: grid; grid-template-columns: 248px 1fr; height: 100vh; overflow: hidden }
+.shell { display: grid; grid-template-columns: 248px 1fr; height: 100vh; height: 100dvh; overflow: hidden }
+.topbar, .tabbar { display: none }
 
 /* Seitenleiste */
 .side {
@@ -71,8 +72,4 @@
   .shell:has(> .detail) { grid-template-columns: 248px 1fr }
   .detail { position: fixed; top: 0; right: 0; bottom: 0; width: min(380px, 100vw); z-index: 20; box-shadow: var(--shadow-3) }
 }
-@media (max-width: 820px) {
-  .shell, .shell:has(> .detail) { grid-template-columns: 1fr }
-  .side { display: none }
-  .main { padding: 24px 16px 40px }
-}
+/* Handy: siehe mobile.css */
