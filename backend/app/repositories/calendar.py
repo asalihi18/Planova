@@ -5,7 +5,13 @@ from datetime import datetime
 from sqlalchemy import and_, func, or_, select
 from sqlalchemy.orm import Session
 
-from app.models import Course, Event, Profile, StudyBlock, Task, Topic
+from app.models import CalendarSource, Course, Event, Profile, StudyBlock, Task, Topic
+
+
+def visible_source(user_id: uuid.UUID):
+    """Bedingung: eigener Termin oder aus einem eingeblendeten importierten Kalender."""
+    shown = select(CalendarSource.id).where(CalendarSource.user_id == user_id, CalendarSource.enabled)
+    return or_(Event.source_id.is_(None), Event.source_id.in_(shown))
 
 
 class CalendarRepository:
@@ -19,7 +25,8 @@ class CalendarRepository:
     # ---------- Zeitraum ----------
 
     def events_in(self, start: datetime, end: datetime) -> list[Event]:
-        """Einzeltermine, die den Zeitraum berühren, und alle Serien, die vor seinem Ende beginnen."""
+        """Einzeltermine, die den Zeitraum berühren, und alle Serien, die vor seinem Ende beginnen.
+        Ausgeblendete importierte Kalender fehlen."""
         single = and_(
             Event.recurrence_rule.is_(None),
             Event.starts_at < end,
@@ -28,7 +35,9 @@ class CalendarRepository:
         series = and_(Event.recurrence_rule.is_not(None), Event.starts_at < end)
         return list(
             self.db.scalars(
-                select(Event).where(Event.user_id == self.user_id, or_(single, series)).order_by(Event.starts_at)
+                select(Event)
+                .where(Event.user_id == self.user_id, or_(single, series), visible_source(self.user_id))
+                .order_by(Event.starts_at)
             )
         )
 
@@ -59,6 +68,21 @@ class CalendarRepository:
         return self.db.scalars(
             select(StudyBlock).where(StudyBlock.id == block_id, StudyBlock.user_id == self.user_id)
         ).one_or_none()
+
+    def lock_source(self, source_id: uuid.UUID) -> CalendarSource | None:
+        return self.db.scalars(
+            select(CalendarSource)
+            .where(CalendarSource.id == source_id, CalendarSource.user_id == self.user_id)
+            .with_for_update()
+            .execution_options(populate_existing=True)
+        ).one_or_none()
+
+    def events_titled(self, source_id: uuid.UUID, title: str) -> list[Event]:
+        return list(
+            self.db.scalars(
+                select(Event).where(Event.user_id == self.user_id, Event.source_id == source_id, Event.title == title)
+            )
+        )
 
     def owns_course(self, course_id: uuid.UUID) -> bool:
         return self.db.scalar(

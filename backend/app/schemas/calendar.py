@@ -88,6 +88,7 @@ class EventOut(BaseModel):
     course_id: uuid.UUID | None
     recurrence_rule: str | None
     remind_minutes_before: int | None
+    source_id: uuid.UUID | None      # aus einem importierten Kalender
     created_at: datetime
     updated_at: datetime
 

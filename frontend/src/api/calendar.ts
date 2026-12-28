@@ -20,6 +20,8 @@ export interface CalEvent {
   course_id: string | null
   recurrence_rule: string | null
   remind_minutes_before: number | null
+  /** aus einem importierten Kalender */
+  source_id: string | null
   /** Beginn der Serie bzw. des Termins */
   series_starts_at: string
 }
@@ -95,7 +97,7 @@ function useRefresh() {
 export function useSaveEvent() {
   const refresh = useRefresh()
   return useMutation({
-    mutationFn: ({ id, input }: { id?: string; input: EventInput }) =>
+    mutationFn: ({ id, input }: { id?: string; input: Partial<EventInput> }) =>
       id ? api<CalEvent>('PATCH', `/events/${id}`, { body: input }) : api<CalEvent>('POST', '/events', { body: input }),
     onSuccess: refresh,
   })

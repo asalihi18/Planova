@@ -99,6 +99,9 @@ export function SettingsPage() {
             <Row icon="play" label="Fokus-Timer" sub={`${settings.focus} Min Fokus, ${settings.short} Min Pause`}>
               <button className="btn btn-ghost" onClick={() => setOpen('timer')} aria-label="Fokus-Timer einstellen">Ändern</button>
             </Row>
+            <Row icon="cal" label="Kalender importieren" sub="Zum Beispiel von deiner Uni (.ics)">
+              <Link className="btn btn-ghost" to="/kalender?importieren=1">Öffnen</Link>
+            </Row>
             {me.data && <TimezoneRow zone={me.data.timezone} onSaved={() => setToast('Zeitzone gespeichert')} />}
           </Section>
 

@@ -85,7 +85,9 @@ dialog.modal[open] { animation: modal-in .18s ease-out }
 
 @media (max-width: 640px) {
   .fgrid { grid-template-columns: 1fr }
-  .mf .hint { display: none }
+  .mf .hint:not(.btn) { display: none }                         /* „Löschen“ trägt auch .hint und muss bleiben */
+  .mf:has(> .btn.hint) { gap: 8px }
+  .mf:has(> .btn.hint) > .btn { padding: 0 14px; font-size: 13.5px }
   .tbl-h { display: none }
   .tbl-r { grid-template-columns: 22px minmax(0, 1fr) auto; grid-template-areas: "cb tt prio" "cb meta due"; row-gap: 2px }
   .tbl-r > :nth-child(1) { grid-area: cb; align-self: start; padding-top: 2px }

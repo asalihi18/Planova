@@ -6,6 +6,7 @@ from sqlalchemy import Boolean, DateTime, Text, and_, case, cast, func, literal,
 from sqlalchemy.orm import Session
 
 from app.models import Course, Event, Habit, Note, NoteTag, Profile, StudyBlock, Subtask, Tag, Task, Topic
+from app.repositories.calendar import visible_source
 from app.repositories.notes import german_match, visible_text
 from app.repositories.tasks import _escape_like
 
@@ -122,9 +123,22 @@ class SearchRepository:
             Event, title=Event.title, body=Event.description, detail=Event.location, at=Event.starts_at,
             all_day=Event.all_day, rule=Event.recurrence_rule, ends_at=Event.ends_at,
         )
+        by_time = self._by_time(func.coalesce(Event.ends_at, Event.starts_at), Event.recurrence_rule)
+        # Importierte Vorlesungen stehen einzeln in der Tabelle: je Titel nur den nächsten Termin zeigen
+        per_title = (Event.source_id, Event.title, case((Event.source_id.is_(None), Event.id)))
+        found = (
+            select(Event.id, func.row_number().over(partition_by=per_title, order_by=by_time).label("nr"))
+            .outerjoin(Course, (Course.id == Event.course_id) & (Course.user_id == self.user_id))
+            .where(
+                Event.user_id == self.user_id,
+                visible_source(self.user_id),
+                self._all_words(Event.title, Event.description, Event.location, Course.name, Course.short_name),
+            )
+            .subquery()
+        )
         return (
-            stmt.where(self._all_words(Event.title, Event.description, Event.location, Course.name, Course.short_name))
-            .order_by(rank, *self._by_time(func.coalesce(Event.ends_at, Event.starts_at), Event.recurrence_rule))
+            stmt.where(Event.id.in_(select(found.c.id).where(found.c.nr == 1)))
+            .order_by(rank, *by_time)
             .limit(self.limit)
         )
 

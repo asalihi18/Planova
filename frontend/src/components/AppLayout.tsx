@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Outlet } from 'react-router'
 
+import { useAutoSync } from '../api/sources'
 import { useAuth } from '../auth/useAuth'
 import { FocusProvider } from '../features/focus/FocusProvider'
 import { MiniTimer } from '../features/focus/MiniTimer'
@@ -15,6 +16,7 @@ export function AppLayout() {
   const [searching, setSearching] = useState(false)
   const [showReminders, setShowReminders] = useState(false)
   const reminders = useReminders()
+  useAutoSync()
   const uid = useAuth().session?.user.id ?? ''
   const close = useCallback(() => setSearching(false), [])
   const closeReminders = useCallback(() => setShowReminders(false), [])

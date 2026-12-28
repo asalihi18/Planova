@@ -3,14 +3,18 @@ import { useNavigate, useSearchParams } from 'react-router'
 
 import { type CalEvent, type StudyBlock, useCalendar } from '../../api/calendar'
 import { useCourses } from '../../api/courses'
+import { useSources, useUpdateSource } from '../../api/sources'
 import { Icon } from '../../components/Icon'
 import { addDays, startOfDay, startOfWeek } from '../../lib/dates'
+import { courseColor } from '../../lib/labels'
 import { useNarrow } from '../../lib/useNarrow'
 import { useNow } from '../../lib/useNow'
 import { type DialogTarget, EventDialog } from './EventDialog'
+import { ImportedEventDialog } from './ImportedEventDialog'
 import { MiniMonth } from './MiniMonth'
 import { type CalItem, dayKey, isoWeek, type Layer, LAYERS, MONTH, monthGrid, nextSlot, parseDayKey, toItems } from './model'
 import { MonthView } from './MonthView'
+import { SourcesDialog } from './SourcesDialog'
 import { WeekView } from './WeekView'
 
 const VIEWS = [
@@ -67,10 +71,12 @@ export function CalendarPage() {
 
   const cal = useCalendar(start, end)
   const { data: courses = [] } = useCourses('all')
+  const { data: sources } = useSources()
+  const updateSource = useUpdateSource()
   const { hidden, toggle } = useLayers()
   const items = useMemo(
-    () => toItems(cal.data, courses).filter((i) => !hidden.includes(i.layer)),
-    [cal.data, courses, hidden],
+    () => toItems(cal.data, courses, sources).filter((i) => !hidden.includes(i.layer)),
+    [cal.data, courses, sources, hidden],
   )
 
   const [dialog, setDialog] = useState<DialogTarget | null>(null)
@@ -81,6 +87,16 @@ export function CalendarPage() {
     return item ? editTarget(item) : null
   }, [linkedId, cal.data, courses])
   const target = dialog ?? linked
+  const imported = target?.mode === 'edit' && target.kind === 'event' && target.event.source_id ? target.event : null
+  // Aus den Einstellungen: ?importieren=1 öffnet die Verwaltung
+  const managing = params.has('importieren')
+  const manage = (on: boolean) =>
+    setParams((p) => {
+      const q = new URLSearchParams(p)
+      if (on) q.set('importieren', '1')
+      else q.delete('importieren')
+      return q
+    }, { replace: true })
   const closeDialog = () => {
     setDialog(null)
     if (!linkedId) return
@@ -205,13 +221,41 @@ export function CalendarPage() {
                   </li>
                 ))}
               </ul>
+              {!!sources?.length && (
+                <>
+                  <h3 className="eyebrow">Importiert</h3>
+                  <ul>
+                    {sources.map((s) => {
+                      const shown = updateSource.isPending && updateSource.variables.id === s.id ? !!updateSource.variables.changes.enabled : s.enabled
+                      return (
+                        <li key={s.id}>
+                          <label style={{ '--lc': courseColor(s.color) } as CSSProperties}>
+                            <input type="checkbox" checked={shown} onChange={() => updateSource.mutate({ id: s.id, changes: { enabled: !shown } })} />
+                            <span className="box-cb" aria-hidden="true"><Icon name="check" /></span>
+                            <span className="nm">{s.name}</span>
+                            {s.last_error && <><Icon name="alert" className="warn" /><span className="sr-only">konnte nicht aktualisiert werden</span></>}
+                          </label>
+                        </li>
+                      )
+                    })}
+                  </ul>
+                </>
+              )}
+              <button className="btn btn-ghost" onClick={() => manage(true)}>
+                <Icon name={sources?.length ? 'sliders' : 'plus'} />{sources?.length ? 'Importe verwalten' : 'Kalender importieren'}
+              </button>
               <p className="meta hint-line">Tipp: In eine freie Stelle {narrow ? 'tippen' : 'klicken'}, um dort etwas einzutragen.</p>
             </section>
           </aside>
         </div>
       </main>
 
-      {target && (
+      {managing && <SourcesDialog onClose={() => manage(false)} onDone={(msg) => (manage(false), setToast(msg))} />}
+      {imported && (
+        <ImportedEventDialog key={`${imported.id}:${imported.starts_at}`} event={imported} source={sources?.find((s) => s.id === imported.source_id)}
+          onClose={closeDialog} onDone={(msg) => (closeDialog(), setToast(msg))} />
+      )}
+      {target && !imported && (
         <EventDialog
           key={dialog ? JSON.stringify(dialog) : linkedId}
           target={target}

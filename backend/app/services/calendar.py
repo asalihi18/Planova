@@ -123,6 +123,8 @@ class CalendarService:
         # Erst prüfen, dann ändern – sonst bliebe bei einem Fehler ein halb geänderter Termin in der Sitzung
         if "course_id" in changes:
             self._check_course(changes["course_id"])
+        if event.source_id is not None:
+            return self._update_imported(event, changes)
         starts_at = changes.get("starts_at", event.starts_at)
         ends_at = changes.get("ends_at", event.ends_at)
         if ends_at is not None and ends_at < starts_at:
@@ -133,8 +135,28 @@ class CalendarService:
         self.repo.refresh(event)
         return event
 
+    def _update_imported(self, event: Event, changes: dict) -> Event:
+        """Kurs und Erinnerung gelten für alle Termine mit diesem Titel, auch für künftig importierte.
+        Alles andere kommt aus dem Kalender und würde beim nächsten Abgleich überschrieben."""
+        if set(changes) - {"course_id", "remind_minutes_before"}:
+            raise InvalidReferenceError("_", "Dieser Termin kommt aus einem importierten Kalender und lässt sich nur dort ändern")
+        source = self.repo.lock_source(event.source_id)
+        own = {**source.title_settings.get(event.title, {}), **changes}
+        if own.get("course_id") is not None:
+            own["course_id"] = str(own["course_id"])
+        source.title_settings = {**source.title_settings, event.title: own}
+        for same in self.repo.events_titled(event.source_id, event.title):
+            for field, value in changes.items():
+                setattr(same, field, value)
+        self.repo.commit()
+        self.repo.refresh(event)
+        return event
+
     def delete_event(self, event_id: uuid.UUID) -> None:
-        self.repo.delete(self.get_event(event_id))
+        event = self.get_event(event_id)
+        if event.source_id is not None:
+            raise InvalidReferenceError("_", "Dieser Termin kommt aus einem importierten Kalender und lässt sich nur dort löschen")
+        self.repo.delete(event)
         self.repo.commit()
 
     # ---------- Lernblöcke ----------

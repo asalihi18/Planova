@@ -24,7 +24,7 @@ from sqlalchemy import (
     func,
     text,
 )
-from sqlalchemy.dialects.postgresql import ARRAY
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db import Base
@@ -171,14 +171,23 @@ class Subtask(IdMixin, OwnedMixin, Base):
 # ---------- Kalender ----------
 
 class CalendarSource(IdMixin, OwnedMixin, TimestampMixin, Base):
-    """Importierter Kalender, z. B. Uni-Kalender als .ics-Link."""
+    """Importierter Kalender, z. B. Uni-Kalender als .ics-Link (ohne url: hochgeladene Datei)."""
     __tablename__ = "calendar_sources"
+    __table_args__ = (
+        CheckConstraint("category in ('lecture','appointment','private')", name="category"),
+    )
 
     name: Mapped[str] = mapped_column(String(80))
     url: Mapped[str | None] = mapped_column(Text)
     color: Mapped[str | None] = mapped_column(String(20))
     enabled: Mapped[bool] = mapped_column(Boolean, server_default=TRUE)
-    last_synced_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    category: Mapped[str] = mapped_column(String(12), server_default="lecture")         # Art der neuen Termine
+    last_synced_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))    # zuletzt gelungen
+    checked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))        # zuletzt versucht
+    last_error: Mapped[str | None] = mapped_column(String(300))
+    # Eigene Angaben je Titel, gelten auch für später dazukommende Termine:
+    # {"VO Datenbanksysteme": {"course_id": "…", "remind_minutes_before": 30}}
+    title_settings: Mapped[dict] = mapped_column(JSONB, server_default=text("'{}'::jsonb"), default=dict)
 
 
 class Event(IdMixin, OwnedMixin, TimestampMixin, Base):

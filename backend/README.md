@@ -82,6 +82,24 @@ In `/docs` kann man über **Authorize** ein Token eintragen, z. B. aus dem Brows
 - **Fristen** sind Aufgaben mit Fälligkeit im Zeitraum (offen und erledigt).
 - Wird ein Lernblock einem anderen Kurs zugeordnet, fällt ein unpassendes Thema weg.
 
+## Importierte Kalender
+
+Funktioniert mit jeder Uni und jedem Programm, das Termine im iCal-Format (.ics) anbietet.
+
+| Methode | Pfad | Zweck |
+|---|---|---|
+| GET | `/calendar-sources` | Alle importierten Kalender (der Link selbst wird nie ausgegeben, nur der Server-Name) |
+| POST | `/calendar-sources` | Hinzufügen: `url` oder `ics` (Inhalt einer Datei) |
+| PATCH / DELETE | `/calendar-sources/{id}` | Name, Farbe, Art, Sichtbarkeit, neuer Link / mit allen Terminen entfernen |
+| POST | `/calendar-sources/{id}/sync` | Jetzt abgleichen; bei Dateien den neuen Inhalt als `ics` mitschicken |
+| POST | `/calendar-sources/refresh` | Alle Links abgleichen, deren Stand älter als 3 Stunden ist |
+| GET / PUT | `/calendar-sources/{id}/titles` | Titel mit Kurs und Vorschlag / Kurse zuordnen |
+
+- Übernommen werden Termine von 180 Tagen zurück bis 400 Tage voraus. Serien werden in einzelne Termine aufgelöst, damit Ausfälle und Verschiebungen stimmen (`services/ics.py`).
+- Was im Kalender fehlt, wird gelöscht. Ältere Termine bleiben, weil viele Unis nur das laufende Semester liefern.
+- Importierte Termine sind fest. Nur Kurs und Erinnerung lassen sich setzen und gelten für alle Termine mit demselben Titel (`title_settings`).
+- Der Abruf läuft über den Server (`services/ics_fetch.py`). Interne Adressen sind gesperrt, auch bei Weiterleitungen; erlaubt sind höchstens 5 MB und 20 Sekunden.
+
 ## Routinen-API
 
 | Methode | Pfad | Zweck |
@@ -203,7 +221,7 @@ nach etwa einer Woche ohne Nutzung): im Supabase-Dashboard öffnen und wiederher
 | Konto | `profiles` (wird beim Registrieren automatisch angelegt) |
 | Lernen | `courses`, `topics`, `focus_sessions` |
 | Aufgaben | `tasks`, `subtasks` |
-| Kalender | `events`, `study_blocks`, `calendar_sources` (.ics-Import) |
+| Kalender | `events`, `study_blocks`, `calendar_sources` (importierte Kalender) |
 | Notizen | `notes` (mit Volltextsuche), `tags`, `note_tags`, `note_links` |
 | Routinen | `habits`, `habit_logs` |
 | Erinnerungen | `reminder_state` (bis wann alles gesehen wurde) |

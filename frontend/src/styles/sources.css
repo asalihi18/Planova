@@ -1,0 +1,50 @@
+/* Importierte Kalender */
+
+.sources.set-dialog { width: min(520px, calc(100vw - 32px)) }
+.sources .mh > .icon-btn:first-child { margin-right: 12px }
+.sources .mh > b { margin-right: auto }
+.sources .mf .meta.hint { flex: 1 }
+
+.src-list, .src-titles, .imp-facts { list-style: none; margin: 0; padding: 0 }
+.src-list li { display: flex; align-items: center; gap: 10px; padding: 12px 0 }
+.src-list li + li, .src-titles li + li { border-top: 1px solid var(--border) }
+.src-list .dot { width: 12px; height: 12px; margin-right: 4px }
+.src-list .t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px }
+.src-list .t b { font-weight: 600; overflow-wrap: anywhere }
+.src-list .err-line { display: flex; gap: 6px; margin: 2px 0 0 }
+.src-list .err-line svg.i { flex: none; margin-top: 2px }
+
+.src-file { cursor: pointer }
+.src-file span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.src-file:focus-within { box-shadow: 0 0 0 1.5px var(--text-2) inset }
+.src-help { font-size: 13.5px; color: var(--text-2); line-height: 1.55 }
+.src-help summary { cursor: pointer; font-weight: 600; color: var(--accent); width: max-content }
+.src-help p { margin: 8px 0 0 }
+.src-ok { display: flex; align-items: center; gap: 8px; font-weight: 600 }
+.src-ok svg.i { color: var(--cat-study) }
+
+.src-titles li { display: flex; align-items: center; gap: 14px; padding: 10px 0 }
+.src-titles label { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px }
+.src-titles label b { font-weight: 500; overflow-wrap: anywhere }
+.src-titles .select-chip { height: 36px; width: 190px; flex: none; color: var(--text) }
+.src-titles .select-chip select { flex: 1; min-width: 0; text-overflow: ellipsis }
+
+.imp-facts { display: flex; flex-direction: column; gap: 8px }
+.imp-facts li { display: flex; align-items: center; gap: 10px; overflow-wrap: anywhere }
+.imp-facts svg.i { width: 18px; height: 18px; flex: none; color: var(--text-3) }
+.imp-desc { white-space: pre-line; overflow-wrap: anywhere; color: var(--text-2); font-size: 14px; line-height: 1.5; max-height: 160px; overflow-y: auto }
+.imp-own { display: grid; grid-template-columns: 1fr 1fr; gap: 14px }
+
+/* Schalter in der Seitenleiste des Kalenders */
+.layers h3 { margin: 16px 0 0 }
+.layers label .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.layers label svg.warn { width: 16px; height: 16px; margin-left: auto; flex: none; color: var(--accent) }
+.layers .btn { width: 100%; margin-top: 12px }
+
+@media (max-width: 480px) {
+  .src-titles li { flex-direction: column; align-items: stretch; gap: 8px }
+  .src-titles .select-chip { width: 100% }
+  .src-titles .select-chip select { max-width: none }
+  .sources .seg.full button { font-size: 12.5px }
+  .imp-own { grid-template-columns: 1fr }
+}

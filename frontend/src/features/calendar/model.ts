@@ -1,5 +1,6 @@
 /** Kalender-Logik ohne Oberfläche: Einträge vereinheitlichen, Tage, Überlappungen, Serienregeln. */
 import type { CalendarData, CalEvent, Deadline, StudyBlock } from '../../api/calendar'
+import type { Source } from '../../api/sources'
 import type { Course } from '../../api/types'
 import { addDays, fmtTime, isSameDay, startOfDay, startOfWeek } from '../../lib/dates'
 import { courseColor } from '../../lib/labels'
@@ -34,13 +35,14 @@ export interface CalItem {
   source: CalEvent | StudyBlock | Deadline
 }
 
-export function toItems(data: CalendarData | undefined, courses: Course[]): CalItem[] {
+export function toItems(data: CalendarData | undefined, courses: Course[], sources: Source[] = []): CalItem[] {
   if (!data) return []
   const byId = new Map(courses.map((c) => [c.id, c]))
   const name = (id: string | null) => {
     const c = id ? byId.get(id) : undefined
     return c ? c.short_name || c.name : null
   }
+  const sourceColor = new Map(sources.map((s) => [s.id, s.color]))
   const items: CalItem[] = []
 
   for (const e of data.events) {
@@ -48,6 +50,7 @@ export function toItems(data: CalendarData | undefined, courses: Course[]): CalI
     let end = e.ends_at ? new Date(e.ends_at) : null
     if (e.all_day) end = addDays(startOfDay(end ?? start), 1)
     const course = e.course_id ? byId.get(e.course_id) : undefined
+    const imported = e.source_id ? sourceColor.get(e.source_id) : undefined
     items.push({
       key: `e:${e.id}:${e.starts_at}`,
       kind: 'event',
@@ -57,7 +60,7 @@ export function toItems(data: CalendarData | undefined, courses: Course[]): CalI
       start,
       end,
       allDay: e.all_day,
-      color: course ? courseColor(course.color) : e.category === 'lecture' ? 'var(--cat-event)' : 'var(--bx-300)',
+      color: course ? courseColor(course.color) : imported ? courseColor(imported) : e.category === 'lecture' ? 'var(--cat-event)' : 'var(--bx-300)',
       done: false,
       skipped: false,
       recurring: !!e.recurrence_rule,

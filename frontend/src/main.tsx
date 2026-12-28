@@ -15,6 +15,7 @@ import './styles/search.css'
 import './styles/focus.css'
 import './styles/settings.css'
 import './styles/reminders.css'
+import './styles/sources.css'
 import './styles/mobile.css'
 
 import { MutationCache, QueryClient, QueryClientProvider } from '@tanstack/react-query'
