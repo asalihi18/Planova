@@ -1,8 +1,9 @@
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from 'react'
 
 import { useDeleteTask, useSubtaskActions, useTask } from '../../api/queries'
-import type { Task } from '../../api/types'
+import type { Task, TaskColumn } from '../../api/types'
 import { Icon } from '../../components/Icon'
+import { columnOf, COLUMNS } from './board'
 import { useStartFocus } from '../focus/useFocus'
 import { dueLong, isOverdue } from '../../lib/dates'
 import { courseColor, effortLabel, PRIORITY_LABEL, recurrenceLabel, reminderLabel } from '../../lib/labels'
@@ -12,10 +13,11 @@ interface Props {
   onClose: () => void
   onEdit: (task: Task) => void
   onToggle: (task: Task) => void
+  onMove: (task: Task, to: TaskColumn) => void
   onDeleted: (title: string) => void
 }
 
-export function TaskDetail({ taskId, onClose, onEdit, onToggle, onDeleted }: Props) {
+export function TaskDetail({ taskId, onClose, onEdit, onToggle, onMove, onDeleted }: Props) {
   const { data: task, isError } = useTask(taskId)
   const del = useDeleteTask()
   const startFocus = useStartFocus()
@@ -107,6 +109,15 @@ export function TaskDetail({ taskId, onClose, onEdit, onToggle, onDeleted }: Pro
       </div>
 
       <dl className="kvg">
+        <dt><label htmlFor="d-status">Status</label></dt>
+        <dd>
+          <span className="inline-select">
+            <select id="d-status" value={columnOf(task)} onChange={(e) => onMove(task, e.target.value as TaskColumn)}>
+              {COLUMNS.map((c) => <option key={c.key} value={c.key}>{c.title}</option>)}
+            </select>
+            <Icon name="chev-d" size={14} />
+          </span>
+        </dd>
         <dt>Fällig</dt>
         <dd className={overdue ? 'hot' : undefined}>{task.due_at ? dueLong(task.due_at, task.due_all_day) : <Muted>Kein Datum</Muted>}</dd>
         <dt>Priorität</dt>

@@ -9,7 +9,7 @@ from app.db import get_db
 from app.errors import register_error_handlers
 from app.routers import account, calendar, calendar_sources, courses, focus, habits, note_images, notes, reminders, search, tasks
 
-app = FastAPI(title="Planova API", version="0.12.0")
+app = FastAPI(title="Planova API", version="0.13.0")
 
 app.add_middleware(
     CORSMiddleware,

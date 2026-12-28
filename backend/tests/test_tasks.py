@@ -153,6 +153,45 @@ def test_complete_and_reopen(api):
     assert r.json()["done"] is False and r.json()["done_at"] is None
 
 
+def move(api, task_id, status):
+    r = api.client.put(f"/tasks/{task_id}/status", json={"status": status})
+    assert r.status_code == 200, r.text
+    return r.json()
+
+
+def test_move_through_the_board(api):
+    t = api.task()
+    assert t["in_progress"] is False
+    moved = move(api, t["id"], "doing")["task"]
+    assert (moved["in_progress"], moved["done"]) == (True, False)
+    done = move(api, t["id"], "done")["task"]
+    assert done["done"] is True and done["done_at"].startswith("2026-12-04T10:50")
+    back = move(api, t["id"], "todo")["task"]
+    assert (back["in_progress"], back["done"], back["done_at"]) == (False, False, None)
+
+
+def test_reopen_returns_to_the_former_column(api):
+    t = api.task()
+    move(api, t["id"], "doing")
+    api.client.post(f"/tasks/{t['id']}/complete")
+    assert api.client.post(f"/tasks/{t['id']}/reopen").json()["in_progress"] is True
+
+
+def test_move_repeating_task_to_done_creates_next_as_todo(api):
+    t = api.task(due_at="2026-12-04T09:00:00+01:00", recurrence_rule="FREQ=DAILY")
+    move(api, t["id"], "doing")
+    nxt = move(api, t["id"], "done")["next"]
+    assert nxt["due_at"].startswith("2026-12-05") and nxt["in_progress"] is False
+    assert move(api, t["id"], "done")["next"] is None               # zweimal erledigen legt nichts doppelt an
+
+
+def test_move_rejects_unknown_column_and_foreign_task(api):
+    t = api.task()
+    assert api.client.put(f"/tasks/{t['id']}/status", json={"status": "later"}).status_code == 422
+    r = api.as_user(api.user_b).client.put(f"/tasks/{t['id']}/status", json={"status": "doing"})
+    assert r.status_code == 404
+
+
 def test_weekly_recurrence_creates_next(api):
     t = api.task(title="Wochenreview", due_at=local(4, 18), recurrence_rule="FREQ=WEEKLY",
                  subtasks=["Kalender", "Inbox"])

@@ -89,6 +89,8 @@ export interface Task {
   tracked_minutes: number
   recurrence_rule: string | null
   remind_minutes_before: number | null
+  /** Spalte „In Arbeit“ im Board */
+  in_progress: boolean
   done: boolean
   done_at: string | null
   position: number
@@ -98,6 +100,9 @@ export interface Task {
   subtasks_done: number
   subtasks_total: number
 }
+
+/** Spalten im Board */
+export type TaskColumn = 'todo' | 'doing' | 'done'
 
 export interface TaskCounts {
   all: number

@@ -145,6 +145,8 @@ class Task(IdMixin, OwnedMixin, TimestampMixin, Base):
     tracked_minutes: Mapped[int] = mapped_column(Integer, server_default=text("0"))
     recurrence_rule: Mapped[str | None] = mapped_column(String(200))      # iCal-RRULE
     remind_minutes_before: Mapped[int | None] = mapped_column(Integer)
+    # Spalte „In Arbeit“ im Board; bleibt beim Erledigen stehen, damit „Rückgängig“ dorthin zurückführt
+    in_progress: Mapped[bool] = mapped_column(Boolean, server_default=FALSE)
     done: Mapped[bool] = mapped_column(Boolean, server_default=FALSE)
     done_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     position: Mapped[int] = mapped_column(Integer, server_default=text("0"))

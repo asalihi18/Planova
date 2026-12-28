@@ -173,6 +173,17 @@ class TaskService:
         self.repo.commit()
         return self._reload(task.id)
 
+    def move(self, task_id: uuid.UUID, status: str) -> tuple[Task, Task | None]:
+        """Verschiebt eine Aufgabe im Board; „done“ verhält sich genau wie Erledigen."""
+        if status == "done":
+            return self.complete(task_id)
+        task = self._get_or_404(task_id)
+        task.done = False
+        task.done_at = None
+        task.in_progress = status == "doing"
+        self.repo.commit()
+        return self._reload(task.id), None
+
     def delete(self, task_id: uuid.UUID) -> None:
         self.repo.delete(self._get_or_404(task_id))
         self.repo.commit()

@@ -2,7 +2,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 
 import { api } from './client'
-import type { Profile, ProfileInput, Task, TaskCounts, TaskFilters, TaskInput } from './types'
+import type { Profile, ProfileInput, Task, TaskColumn, TaskCounts, TaskFilters, TaskInput } from './types'
 
 export const keys = {
   tasks: ['tasks'] as const,
@@ -118,25 +118,45 @@ export function useUpdateTask() {
   })
 }
 
-/** Erledigen / wieder öffnen — sofort sichtbar, wird bei Fehler zurückgedreht. */
-export function useToggleTask() {
+interface Moved { task: Task; next: Task | null }
+
+/** Status ändern — sofort sichtbar, wird bei Fehler zurückgedreht. */
+function useStatusMutation<V extends { id: string }>(request: (vars: V) => Promise<Moved>, change: (vars: V) => Partial<Task>) {
   const qc = useQueryClient()
   const invalidate = useInvalidateTasks()
   return useMutation({
-    mutationFn: ({ id, done }: { id: string; done: boolean }) =>
-      done
-        ? api<{ task: Task; next: Task | null }>('POST', `/tasks/${id}/complete`).then((r) => r)
-        : api<Task>('POST', `/tasks/${id}/reopen`).then((task) => ({ task, next: null })),
-    onMutate: async ({ id, done }) => {
+    mutationFn: request,
+    onMutate: async (vars) => {
       await qc.cancelQueries({ queryKey: keys.tasks })
       const snapshot = qc.getQueriesData({ queryKey: keys.tasks })
-      patchTask(qc, id, (t) => ({ ...t, done, done_at: done ? new Date().toISOString() : null }))
+      patchTask(qc, vars.id, (t) => ({ ...t, ...change(vars) }))
       return { snapshot }
     },
     onError: (_err, _vars, ctx) => ctx?.snapshot.forEach(([key, data]) => qc.setQueryData(key, data)),
     onSuccess: ({ task }) => storeTask(qc, task),
     onSettled: invalidate,
   })
+}
+
+const doneState = (done: boolean) => ({ done, done_at: done ? new Date().toISOString() : null })
+
+/** Erledigen / wieder öffnen */
+export function useToggleTask() {
+  return useStatusMutation<{ id: string; done: boolean }>(
+    ({ id, done }) =>
+      done
+        ? api<Moved>('POST', `/tasks/${id}/complete`)
+        : api<Task>('POST', `/tasks/${id}/reopen`).then((task) => ({ task, next: null })),
+    ({ done }) => doneState(done),
+  )
+}
+
+/** Im Board in eine andere Spalte verschieben */
+export function useMoveTask() {
+  return useStatusMutation<{ id: string; status: TaskColumn }>(
+    ({ id, status }) => api<Moved>('PUT', `/tasks/${id}/status`, { body: { status } }),
+    ({ status }) => (status === 'done' ? doneState(true) : { ...doneState(false), in_progress: status === 'doing' }),
+  )
 }
 
 export function useDeleteTask() {

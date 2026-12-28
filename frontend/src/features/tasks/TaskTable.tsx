@@ -70,8 +70,9 @@ function TaskRow({ task: t, selected, onSelect, onToggle, now }: { task: Task; s
         <button className="tt-btn" aria-current={selected || undefined} onClick={(e) => (e.stopPropagation(), onSelect(t.id))}>
           {t.title}
         </button>
-        {(t.subtasks_total > 0 || t.recurrence_rule) && (
+        {(t.subtasks_total > 0 || t.recurrence_rule || (t.in_progress && !t.done)) && (
           <div className="meta">
+            {t.in_progress && !t.done && <span className="doing">In Arbeit</span>}
             {t.subtasks_total > 0 && (
               <span className="tnum" aria-label={`${t.subtasks_done} von ${t.subtasks_total} Unteraufgaben`}>
                 <Icon name="checklist" size={13} />

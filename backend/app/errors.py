@@ -1,6 +1,8 @@
 """Fachliche Fehler und wie sie als HTTP-Antwort aussehen."""
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
+from psycopg.errors import UndefinedColumn, UndefinedTable
+from sqlalchemy.exc import ProgrammingError
 
 
 class NotFoundError(Exception):
@@ -26,4 +28,14 @@ def register_error_handlers(app: FastAPI) -> None:
         return JSONResponse(
             status_code=422,
             content={"detail": [{"loc": ["body", exc.field], "msg": exc.message, "type": "invalid_reference"}]},
+        )
+
+    @app.exception_handler(ProgrammingError)
+    async def _outdated_database(_: Request, exc: ProgrammingError) -> JSONResponse:
+        """Neuer Code, aber die Migration fehlt noch: verständlich melden statt „Server nicht erreichbar“."""
+        if not isinstance(exc.orig, (UndefinedTable, UndefinedColumn)):
+            raise exc
+        return JSONResponse(
+            status_code=503,
+            content={"detail": "Die Datenbank ist nicht aktuell. Bitte im Backend „alembic upgrade head“ ausführen"},
         )

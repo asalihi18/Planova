@@ -18,6 +18,7 @@ from app.schemas.tasks import (
     TaskCompleteOut,
     TaskCounts,
     TaskCreate,
+    TaskMove,
     TaskOut,
     TaskUpdate,
     View,
@@ -85,6 +86,12 @@ def complete_task(task_id: uuid.UUID, service: Service):
 @router.post("/{task_id}/reopen", response_model=TaskOut, summary="Wieder öffnen")
 def reopen_task(task_id: uuid.UUID, service: Service):
     return service.reopen(task_id)
+
+
+@router.put("/{task_id}/status", response_model=TaskCompleteOut, summary="Im Board verschieben: todo · doing · done")
+def move_task(task_id: uuid.UUID, data: TaskMove, service: Service):
+    task, follow_up = service.move(task_id, data.status)
+    return {"task": task, "next": follow_up}
 
 
 @router.post(

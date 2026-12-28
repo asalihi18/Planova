@@ -1,13 +1,16 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router'
 
+import type { ApiError } from '../../api/client'
 import { useCourses } from '../../api/courses'
-import { useTaskCounts, useTasks, useToggleTask } from '../../api/queries'
-import type { Priority, Task, TaskFilters, TaskView } from '../../api/types'
+import { useMoveTask, useTaskCounts, useTasks, useToggleTask } from '../../api/queries'
+import type { Priority, Task, TaskColumn, TaskFilters, TaskView } from '../../api/types'
 import { Icon } from '../../components/Icon'
 import { dueLong } from '../../lib/dates'
 import { useNow } from '../../lib/useNow'
+import { boardColumns, loadLayout, saveLayout, type TaskLayout } from './board'
 import { groupTasks } from './grouping'
+import { TaskBoard, TaskBoardSkeleton } from './TaskBoard'
 import { TaskDetail } from './TaskDetail'
 import { TaskDialog } from './TaskDialog'
 import { TaskTable, TaskTableSkeleton } from './TaskTable'
@@ -37,6 +40,8 @@ export function TasksPage() {
   const selectedId = params.get('aufgabe')
 
   const [dialog, setDialog] = useState<{ task: Task | null } | null>(null)
+  const [layout, setLayout] = useState(loadLayout)
+  const board = layout === 'board'
   const [toast, setToast] = useState<Toast | null>(null)
 
   const filters: TaskFilters = {
@@ -46,18 +51,23 @@ export function TasksPage() {
     course_id: courseId,
     q: q || undefined,
   }
-  const showDoneToday = tab.view !== 'overdue'
+  const showDoneToday = !board && tab.view !== 'overdue'
   const openTasks = useTasks(filters)
   const doneToday = useTasks({ ...filters, view: 'today', status: 'done' }, showDoneToday)
+  const doneView = tab.view === 'today' ? 'today' : 'week'
+  const doneOnBoard = useTasks({ ...filters, view: doneView, status: 'done' }, board)
   const counts = useTaskCounts()
   const { data: courses = [] } = useCourses()
   const toggle = useToggleTask()
+  const moveTask = useMoveTask()
   const now = useNow()
 
   const groups = useMemo(
     () => groupTasks(openTasks.data ?? [], showDoneToday ? (doneToday.data ?? []) : [], now),
     [openTasks.data, doneToday.data, showDoneToday, now],
   )
+
+  const columns = useMemo(() => boardColumns(openTasks.data ?? [], doneOnBoard.data ?? []), [openTasks.data, doneOnBoard.data])
 
   // ---------- URL-Zustand ----------
   const setParam = useCallback(
@@ -84,25 +94,24 @@ export function TasksPage() {
     return () => window.clearTimeout(id)
   }, [toast])
 
-  const onToggle = useCallback(
-    (task: Task) => {
-      const done = !task.done
-      toggle.mutate(
-        { id: task.id, done },
-        {
-          onSuccess: ({ next }) => {
-            if (!done) return
-            showToast({
-              text: next?.due_at ? `Erledigt · nächste am ${dueLong(next.due_at, next.due_all_day)}` : `„${task.title}“ erledigt`,
-              action: next ? undefined : { label: 'Rückgängig', run: () => toggle.mutate({ id: task.id, done: false }) },
-            })
-          },
-          onError: (err) => showToast({ text: err.message }),
-        },
-      )
-    },
-    [toggle, showToast],
-  )
+  const onDone = (task: Task, next: Task | null) =>
+    showToast({
+      text: next?.due_at ? `Erledigt · nächste am ${dueLong(next.due_at, next.due_all_day)}` : `„${task.title}“ erledigt`,
+      action: next ? undefined : { label: 'Rückgängig', run: () => toggle.mutate({ id: task.id, done: false }) },
+    })
+  const onError = (err: Error) => showToast({ text: err.message })
+
+  const onToggle = (task: Task) => {
+    const done = !task.done
+    toggle.mutate({ id: task.id, done }, { onSuccess: ({ next }) => done && onDone(task, next), onError })
+  }
+  const onMove = (task: Task, to: TaskColumn) =>
+    moveTask.mutate({ id: task.id, status: to }, { onSuccess: ({ next }) => to === 'done' && onDone(task, next), onError })
+
+  const changeLayout = (next: TaskLayout) => {
+    saveLayout(next)
+    setLayout(next)
+  }
 
   // „N“ öffnet den Dialog (außer beim Tippen)
   useEffect(() => {
@@ -121,7 +130,8 @@ export function TasksPage() {
   const c = counts.data
   const course = courses.find((x) => x.id === courseId)
   const isFiltered = tabKey !== 'alle' || !!courseId || !!q
-  const isEmpty = !openTasks.isPending && groups.length === 0
+  const pending = openTasks.isPending || (board && doneOnBoard.isPending)
+  const isEmpty = !pending && (board ? !Object.values(columns).some((l) => l.length) : groups.length === 0)
 
   return (
     <>
@@ -134,6 +144,10 @@ export function TasksPage() {
             <h1>Aufgaben</h1>
           </div>
           <div className="r">
+            <div className="seg icons" role="group" aria-label="Darstellung">
+              <button type="button" aria-pressed={!board} onClick={() => changeLayout('list')}><Icon name="list" size={15} /><span>Liste</span></button>
+              <button type="button" aria-pressed={board} onClick={() => changeLayout('board')}><Icon name="kanban" size={15} /><span>Board</span></button>
+            </div>
             <button className="btn btn-primary" onClick={() => setDialog({ task: null })} title="Neue Aufgabe (N)">
               <Icon name="plus" />
               Aufgabe
@@ -177,16 +191,21 @@ export function TasksPage() {
           <div className="banner-note" role="alert">
             <Icon name="wifi-off" />
             <span>
-              <b>Aufgaben konnten nicht geladen werden.</b> {openTasks.error.message}. Läuft das Backend?
+              <b>Aufgaben konnten nicht geladen werden.</b> {openTasks.error.message}.{(openTasks.error as ApiError).status !== 503 && ' Läuft das Backend?'}
             </span>
             <button className="btn btn-ghost" onClick={() => openTasks.refetch()}>Erneut versuchen</button>
           </div>
         )}
 
-        {openTasks.isPending ? (
-          <TaskTableSkeleton />
+        {pending && !openTasks.isError ? (
+          board ? <TaskBoardSkeleton /> : <TaskTableSkeleton />
         ) : isEmpty && !openTasks.isError ? (
           <EmptyState filtered={isFiltered} tab={tabKey} onCreate={() => setDialog({ task: null })} onReset={() => setParams({})} />
+        ) : board ? (
+          !isEmpty && (
+            <TaskBoard columns={columns} doneHint={doneView === 'today' ? 'heute' : 'diese Woche'} selectedId={selectedId}
+              onSelect={select} onMove={onMove} now={now} />
+          )
         ) : (
           groups.length > 0 && <TaskTable groups={groups} selectedId={selectedId} onSelect={select} onToggle={onToggle} now={now} />
         )}
@@ -198,6 +217,7 @@ export function TasksPage() {
           taskId={selectedId}
           onClose={closeDetail}
           onToggle={onToggle}
+          onMove={onMove}
           onEdit={(task) => setDialog({ task })}
           onDeleted={(title) => {
             closeDetail()

@@ -31,6 +31,37 @@
 .tbl-r.done .tag, .tbl-r.done .due { opacity: .75 }
 .due.hot { color: var(--accent); font-weight: 600 }
 
+.tt .meta .doing { font-weight: 600; color: var(--text-2) }
+.tt .meta .doing::before { content: ''; width: 7px; height: 7px; border-radius: 50%; border: 2px solid var(--accent) }
+
+/* Board */
+.seg.icons button { display: inline-flex; align-items: center; gap: 6px }
+.board { display: grid; grid-template-columns: repeat(3, minmax(212px, 1fr)); gap: 14px; align-items: stretch; flex: 1 0 auto; overflow-x: auto; margin: -4px; padding: 4px }
+.col { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 14px 10px 24px; border-radius: var(--r-lg); background: var(--bg-sunken); transition: background-color .12s }
+.theme-dark .col { background: color-mix(in srgb, var(--surface) 55%, transparent) }
+.col.over { background: var(--accent-soft); box-shadow: 0 0 0 2px var(--accent) inset }
+.col h2 { display: flex; align-items: baseline; gap: 8px; padding: 0 6px 2px; font-family: var(--serif); font-size: 16px; font-weight: 600 }
+.col h2 .n { font-family: var(--sans); font-size: 12.5px; font-weight: 600; color: var(--text-2) }
+.col h2 .when { margin-left: auto; font-family: var(--sans); font-size: 12px; font-weight: 500; color: var(--text-2) }
+.col ul { list-style: none; display: flex; flex-direction: column; gap: 10px }
+.col .none { padding: 10px 6px; font-size: 13px; line-height: 1.45; color: var(--text-2) }
+.col > .skeleton { height: 88px; border-radius: 14px }
+.tcard { display: flex; flex-direction: column; gap: 8px; padding: 12px 10px 12px 14px; border-radius: 14px; background: var(--surface); box-shadow: var(--shadow-1); cursor: grab; transition: box-shadow .12s, opacity .12s }
+.tcard:hover { box-shadow: var(--shadow-2) }
+.tcard.sel { box-shadow: 0 0 0 2px var(--accent) }
+.tcard.drag { opacity: .45 }
+.tcard .r1 { display: flex; align-items: flex-start; gap: 6px }
+.tcard .ttl { flex: 1; min-width: 0; text-align: left; font-size: 14.5px; font-weight: 500; line-height: 1.35; overflow-wrap: anywhere; border-radius: 4px; cursor: inherit }
+.tcard.done .ttl { color: var(--text-3); text-decoration: line-through }
+.tcard .mv { position: relative; flex: none; width: 26px; height: 26px; margin: -3px 0; display: grid; place-items: center; border-radius: 8px; color: var(--text-3) }
+.tcard .mv:hover, .tcard .mv:focus-within { background: var(--bg-sunken); color: var(--text) }
+.tcard .mv:focus-within { box-shadow: var(--focus-ring) }
+.tcard .mv select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px }
+.tcard .tag { max-width: 100% }
+.tcard .r2 { display: flex; align-items: center; gap: 8px 10px; flex-wrap: wrap }
+.tcard .r2 > span:not(.pill) { display: inline-flex; align-items: center; gap: 5px }
+.tcard .r2 .hot { color: var(--accent); font-weight: 600 }
+
 /* Detail-Panel */
 .panel-h { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px }
 .panel-h h2 { font-family: var(--serif); font-size: 24px; font-weight: 600; line-height: 1.2; margin-top: 6px; overflow-wrap: anywhere; border-radius: 4px }

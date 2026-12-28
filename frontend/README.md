@@ -40,7 +40,7 @@ src/
   auth/                 Sitzung (AuthProvider, useAuth) und Schutz der Seiten
   components/           Seitenleiste, Handy-Navigation (Leiste oben, Tabs unten, Menü), Icons, Platzhalter
   features/auth/        Anmelden, Registrieren, Passwort vergessen/neu, Datenschutz
-  features/tasks/       Aufgaben-Seite: Tabelle, Detail-Panel, Dialog, Gruppierung
+  features/tasks/       Aufgaben-Seite: Tabelle, Board, Detail-Panel, Dialog, Gruppierung
   features/learn/       Lernen: Übersicht, Kursdetail mit Themen, Kurs-Dialog, Lernstand-Balken
   features/today/       Heute (Startseite): Kennzahlen, Zeitleiste „Dein Tag“, Liste zum Abhaken, Routinen, Wochenbilanz
   features/calendar/    Kalender: Woche/Tag/Monat, Mini-Monat, Ebenen, Dialog für Termine und Lernblöcke, importierte Kalender

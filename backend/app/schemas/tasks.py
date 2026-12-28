@@ -9,6 +9,7 @@ from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, computed_field
 Priority = Literal["high", "mid", "low"]
 View = Literal["all", "today", "week", "overdue"]
 Status = Literal["open", "done", "all"]
+Column = Literal["todo", "doing", "done"]
 
 Title = Annotated[str, Field(min_length=1, max_length=200)]
 Minutes = Annotated[int, Field(ge=0, le=100_000)]
@@ -142,6 +143,7 @@ class TaskOut(BaseModel):
     tracked_minutes: int
     recurrence_rule: str | None
     remind_minutes_before: int | None
+    in_progress: bool
     done: bool
     done_at: datetime | None
     position: int
@@ -158,6 +160,10 @@ class TaskOut(BaseModel):
     @property
     def subtasks_total(self) -> int:
         return len(self.subtasks)
+
+
+class TaskMove(BaseModel):
+    status: Column
 
 
 class TaskCompleteOut(BaseModel):

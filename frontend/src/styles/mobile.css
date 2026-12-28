@@ -89,6 +89,13 @@
   .toolbar > *, .toolbar .chip { flex: none }
   .toolbar > * { flex-wrap: nowrap }
 
+  /* Board: eine Spalte nach der anderen, zum Wischen */
+  .board { grid-template-columns: repeat(3, 84%); gap: 12px; margin: -4px -16px; padding: 4px 16px; scroll-snap-type: x mandatory; scroll-padding: 16px; scrollbar-width: none }
+  .col { scroll-snap-align: start }
+  .seg.icons button { padding: 8px 11px }
+  .seg.icons span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0) }
+  .tcard .mv { width: 34px; height: 34px; margin: -6px -4px -6px 0 }
+
   /* Kalender: Plus neben dem Titel, darunter Ansicht und Blättern */
   .cal-main .top { flex-wrap: wrap; position: relative; gap: 12px }
   .cal-title { flex-wrap: wrap; gap: 2px 10px; min-height: 42px; padding-right: 54px }

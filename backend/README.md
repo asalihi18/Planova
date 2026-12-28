@@ -39,6 +39,7 @@ In `/docs` kann man über **Authorize** ein Token eintragen, z. B. aus dem Brows
 | POST | `/tasks` | Anlegen, optional mit `subtasks: ["…"]` |
 | GET · PATCH · DELETE | `/tasks/{id}` | Lesen, teilweise ändern (`null` löscht einen Wert), löschen |
 | POST | `/tasks/{id}/complete` · `/reopen` | Erledigen bzw. wieder öffnen |
+| PUT | `/tasks/{id}/status` | Im Board verschieben: `todo` · `doing` · `done` (wie Erledigen) |
 | POST | `/tasks/{id}/subtasks` | Unteraufgabe hinzufügen |
 | PATCH · DELETE | `/tasks/{id}/subtasks/{sid}` | Unteraufgabe ändern (`done`, `title`, `position`) oder löschen |
 
@@ -211,6 +212,8 @@ pytest
 Die Tests laufen gegen die Supabase-Datenbank, jeder in einer eigenen Transaktion, die danach
 zurückgerollt wird. Es bleibt nichts zurück. Die Anmeldung wird mit einem
 selbst erzeugten Schlüsselpaar getestet (`tests/test_auth.py`). „Jetzt“ ist in den Tests fest auf Fr 4.12.2026, 11:50 Uhr gesetzt.
+
+Meldet Planova „Die Datenbank ist nicht aktuell“, fehlt eine Migration: `alembic upgrade head`.
 
 Meldet die Datenbank `tenant/user … not found`, ist das Supabase-Projekt vermutlich pausiert (im Gratis-Tarif
 nach etwa einer Woche ohne Nutzung): im Supabase-Dashboard öffnen und wiederherstellen.
