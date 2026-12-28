@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router'
 
 import { useCourse, useTopicActions } from '../../api/courses'
 import { ApiError } from '../../api/client'
+import { useStudyTime } from '../../api/focus'
 import { useNotes } from '../../api/notes'
 import { useTasks } from '../../api/queries'
 import type { CourseDetail, Level, Topic } from '../../api/types'
@@ -10,6 +11,8 @@ import { Icon } from '../../components/Icon'
 import { dueLabel } from '../../lib/dates'
 import { courseColor } from '../../lib/labels'
 import { useNow } from '../../lib/useNow'
+import { duration } from '../focus/format'
+import { useStartFocus } from '../focus/useFocus'
 import { noteDate } from '../notes/format'
 import { CourseDialog } from './CourseDialog'
 import { daysUntil, fmtEcts, fmtNumber, LEVEL_LABEL } from './format'
@@ -80,6 +83,7 @@ function BackLink() {
 }
 
 function Header({ course: c, onEdit }: { course: CourseDetail; onEdit: () => void }) {
+  const startFocus = useStartFocus()
   const eyebrow = [c.ects !== null ? `${fmtEcts(c.ects)} ECTS` : null, c.semester].filter(Boolean).join(' · ')
   const sub = [c.lecturer, c.kind].filter(Boolean).join(' · ')
   return (
@@ -95,6 +99,9 @@ function Header({ course: c, onEdit }: { course: CourseDetail; onEdit: () => voi
         {sub && <div className="meta sub">{sub}</div>}
       </div>
       <div className="r">
+        {c.status === 'active' && (
+          <button className="btn btn-ghost" onClick={() => startFocus({ courseId: c.id })}><Icon name="play" />Fokus</button>
+        )}
         <button className="btn btn-ghost" onClick={onEdit}><Icon name="edit" />Bearbeiten</button>
       </div>
     </div>
@@ -103,6 +110,7 @@ function Header({ course: c, onEdit }: { course: CourseDetail; onEdit: () => voi
 
 function ProgressHero({ course: c }: { course: CourseDetail }) {
   const now = useNow()
+  const learned = useStudyTime().data?.courses.find((x) => x.course_id === c.id)?.total_minutes
   const exam = c.exam_at ? new Date(c.exam_at) : null
   const days = c.exam_at ? daysUntil(c.exam_at, now) : null
   const examText = exam
@@ -144,6 +152,7 @@ function ProgressHero({ course: c }: { course: CourseDetail }) {
           {c.topics_total
             ? `${c.topics_understood} von ${c.topics_total} Themen verstanden`
             : 'Füge Themen hinzu, um deinen Fortschritt zu sehen'}
+          {!!learned && ` · ${duration(learned)} gelernt`}
         </span>
         {c.target_grade !== null && c.status !== 'completed' && <span>Ziel-Note {fmtNumber(c.target_grade)}</span>}
       </div>

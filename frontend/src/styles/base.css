@@ -44,7 +44,7 @@ svg.i {
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   height: 40px; padding: 0 16px; border-radius: var(--r-full);
-  font-size: 14px; font-weight: 600; white-space: nowrap;
+  font-size: 14px; font-weight: 600; white-space: nowrap; text-decoration: none;
   transition: background-color .15s, opacity .15s, transform .1s;
 }
 .btn:active:not(:disabled) { transform: translateY(1px) }

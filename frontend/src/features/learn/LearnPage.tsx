@@ -2,11 +2,13 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
 
 import { useCourses, useSetTopicLevel, useWeakTopics } from '../../api/courses'
+import { useStudyTime } from '../../api/focus'
 import { useMe } from '../../api/queries'
 import type { Course } from '../../api/types'
 import { Icon } from '../../components/Icon'
 import { courseColor } from '../../lib/labels'
 import { useNow } from '../../lib/useNow'
+import { StudyTimeCard } from '../focus/WeekBars'
 import { CourseDialog } from './CourseDialog'
 import { examLabel, fmtEcts, fmtNumber, LEVEL_LABEL, mainSemester, semesterLong, studyStats } from './format'
 import { LevelBars } from './LevelBars'
@@ -26,6 +28,7 @@ export function LearnPage() {
   const all = useCourses('all')
   const me = useMe()
   const weak = useWeakTopics(5)
+  const time = useStudyTime()
   const [creating, setCreating] = useState(false)
   const location = useLocation()
   const [toast, setToast] = useState<string | null>(() => (location.state as { toast?: string } | null)?.toast ?? null)
@@ -64,6 +67,7 @@ export function LearnPage() {
             <h1>Lernen</h1>
           </div>
           <div className="r">
+            <Link className="btn btn-ghost" to="/fokus"><Icon name="play" />Fokus</Link>
             <button className="btn btn-primary" onClick={() => setCreating(true)}>
               <Icon name="plus" />
               Kurs
@@ -108,6 +112,8 @@ export function LearnPage() {
               </span>
             </div>
           </section>
+
+          {time.data && <StudyTimeCard data={time.data} />}
 
           <section className="card pad exams" aria-labelledby="exams-h">
             <div className="card-h"><h2 className="h-card" id="exams-h">Nächste Prüfungen</h2></div>

@@ -43,6 +43,17 @@
   }
   .toast { bottom: calc(var(--tabs) + 14px); width: max-content; max-width: calc(100vw - 32px) }
 
+  /* ---------- Fokus: kleine Anzeige über den Tabs, die Seite selbst ohne Leisten ---------- */
+  .mini-timer.phone { display: flex; margin: 0 12px 10px }
+  .shell:has(> .mini-timer.phone) .toast, .shell:has(> .mini-timer.phone) ~ .toast { bottom: calc(var(--tabs) + 78px) }
+  .shell:has(> .focus-page) :is(.topbar, .tabbar) { display: none }
+  .focus-page { padding-top: calc(12px + env(safe-area-inset-top)); padding-bottom: calc(28px + env(safe-area-inset-bottom)) }
+  .focus-top { display: grid; grid-template-columns: 40px 1fr 40px; align-items: center; text-align: center }
+  .focus-top .back { display: grid; border-radius: 50% }
+  .focus-top h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0) }
+  .focus-stage { background: none; box-shadow: none; padding: 16px 0 12px }
+  .focus-target .chip { background: var(--surface) }
+
   /* ---------- Menü ---------- */
   .m-menu .mh { padding-bottom: 8px }
   .m-menu .me { flex: 1; padding: 0; background: none; box-shadow: none }
@@ -61,7 +72,7 @@
   .top { flex-wrap: nowrap }
   .top h1 { font-size: 30px; margin-top: 2px; overflow-wrap: break-word; hyphens: auto }
   .top > :first-child { min-width: 0 }
-  .top .r > .btn-primary, .top .r > .btn-ghost:only-child { width: 42px; height: 42px; padding: 0; gap: 0; font-size: 0 }      /* nur das Symbol; der Text bleibt für Screenreader */
+  .top .r > .btn-primary, .top .r:not(.cal-tools) > .btn-ghost { width: 42px; height: 42px; padding: 0; gap: 0; font-size: 0 }      /* nur das Symbol; der Text bleibt für Screenreader */
   .card-h:has(> .seg) { flex-wrap: wrap; gap: 10px }
 
   .stat .sub { white-space: normal }

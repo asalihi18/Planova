@@ -131,6 +131,18 @@ Aufbau: `routers/` (HTTP) → `services/` (Logik) → `repositories/` (Datenbank
 - Pro Bereich höchstens 20 Treffer; `total` zählt alle. Serien zeigen den nächsten Termin.
 - Alles läuft in einer einzigen Datenbankabfrage (`app/repositories/search.py`).
 
+## Fokus-API
+
+| Methode | Pfad | Zweck |
+|---|---|---|
+| GET | `/focus` | Lernzeit heute und diese Woche, Minuten Mo bis So, Zeit pro Kurs, heutige Einträge |
+| POST | `/focus/sessions` | Eine gelernte Strecke speichern (`started_at`, `ended_at`, optional Kurs, Lernblock oder Aufgabe) |
+| DELETE | `/focus/sessions/{id}` | Eintrag löschen |
+
+- Der Timer selbst läuft im Browser. Gespeichert wird jede Strecke ohne Unterbrechung, Pausen zählen nicht.
+- Doppelt gesendete Strecken (gleicher `started_at`) werden nur einmal gespeichert, die App darf also gefahrlos wiederholen.
+- Eine Strecke dauert höchstens 3 Stunden. Zeit für eine Aufgabe zählt auch in `tracked_minutes` der Aufgabe.
+
 ## Tests
 
 ```bash

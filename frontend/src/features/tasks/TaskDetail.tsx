@@ -3,6 +3,7 @@ import { type FormEvent, type ReactNode, useEffect, useRef, useState } from 'rea
 import { useDeleteTask, useSubtaskActions, useTask } from '../../api/queries'
 import type { Task } from '../../api/types'
 import { Icon } from '../../components/Icon'
+import { useStartFocus } from '../focus/useFocus'
 import { dueLong, isOverdue } from '../../lib/dates'
 import { courseColor, effortLabel, PRIORITY_LABEL, recurrenceLabel, reminderLabel } from '../../lib/labels'
 
@@ -17,6 +18,7 @@ interface Props {
 export function TaskDetail({ taskId, onClose, onEdit, onToggle, onDeleted }: Props) {
   const { data: task, isError } = useTask(taskId)
   const del = useDeleteTask()
+  const startFocus = useStartFocus()
   const [confirmDelete, setConfirmDelete] = useState(false)
   const headingRef = useRef<HTMLHeadingElement>(null)
 
@@ -84,6 +86,12 @@ export function TaskDetail({ taskId, onClose, onEdit, onToggle, onDeleted }: Pro
           <Icon name={task.done ? 'reset' : 'check'} />
           {task.done ? 'Wieder öffnen' : 'Erledigt'}
         </button>
+        {!task.done && (
+          <button className="icon-btn" aria-label="Fokus starten" title="Fokus starten"
+            onClick={() => startFocus({ courseId: task.course?.id ?? null, taskId: task.id, title: task.title })}>
+            <Icon name="play" />
+          </button>
+        )}
         <button className="icon-btn" onClick={() => onEdit(task)} aria-label="Bearbeiten" title="Bearbeiten">
           <Icon name="edit" />
         </button>

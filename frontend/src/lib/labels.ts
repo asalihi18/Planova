@@ -32,7 +32,7 @@ export function effortLabel(effort: number | null, tracked: number): string | nu
   if (effort === null && !tracked) return null
   const parts = []
   if (effort !== null) parts.push(`${effort} Min`)
-  if (tracked) parts.push(`${tracked} erfasst`)
+  if (tracked) parts.push(`${tracked} Min erfasst`)
   return parts.join(' · ')
 }
 

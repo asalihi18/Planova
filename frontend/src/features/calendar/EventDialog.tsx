@@ -15,6 +15,7 @@ import { useCourse, useCourses } from '../../api/courses'
 import { Icon } from '../../components/Icon'
 import { startOfDay } from '../../lib/dates'
 import { courseColor } from '../../lib/labels'
+import { useStartFocus } from '../focus/useFocus'
 import {
   buildRule,
   CATEGORY_LABEL,
@@ -128,6 +129,7 @@ export function EventDialog({ target, onClose, onDone }: Props) {
   const course = useCourse(f.kind === 'block' && f.courseId ? f.courseId : undefined)
   const topics = course.data?.topics ?? []
 
+  const startFocus = useStartFocus()
   const saveEvent = useSaveEvent()
   const saveBlock = useSaveBlock()
   const delEvent = useDeleteEvent()
@@ -389,6 +391,17 @@ export function EventDialog({ target, onClose, onDone }: Props) {
             </>
           )}
 
+          {target.mode === 'edit' && target.kind === 'block' && target.block.status === 'planned' && (
+            <button type="button" className="btn btn-ghost span2" onClick={() => {
+              const b = target.block
+              startFocus(
+                { courseId: b.course_id, topicId: b.topic_id, blockId: b.id, title: b.title },
+                (new Date(b.ends_at).getTime() - new Date(b.starts_at).getTime()) / 60_000,
+              )
+            }}>
+              <Icon name="play" />Fokus starten
+            </button>
+          )}
           {f.kind === 'block' && editing && (
             <div className="fl span2">
               <span className="lbl" id="ev-status">Status</span>

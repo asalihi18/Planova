@@ -1,12 +1,16 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Outlet } from 'react-router'
 
+import { useAuth } from '../auth/useAuth'
+import { FocusProvider } from '../features/focus/FocusProvider'
+import { MiniTimer } from '../features/focus/MiniTimer'
 import { SearchPalette } from '../features/search/SearchPalette'
 import { TabBar, TopBar } from './MobileNav'
 import { Sidebar } from './Sidebar'
 
 export function AppLayout() {
   const [searching, setSearching] = useState(false)
+  const uid = useAuth().session?.user.id ?? ''
   const close = useCallback(() => setSearching(false), [])
 
   // ⌘K öffnet und schließt die Suche – außer ein anderer Dialog ist offen, dort könnte Ungespeichertes stehen
@@ -22,12 +26,15 @@ export function AppLayout() {
 
   const search = () => setSearching(true)
   return (
-    <div className="shell">
-      <Sidebar onSearch={search} />
-      <TopBar onSearch={search} />
-      <Outlet />
-      <TabBar />
-      {searching && <SearchPalette onClose={close} />}
-    </div>
+    <FocusProvider key={uid} uid={uid}>
+      <div className="shell">
+        <Sidebar onSearch={search} />
+        <TopBar onSearch={search} />
+        <Outlet />
+        <MiniTimer className="phone" />
+        <TabBar />
+        {searching && <SearchPalette onClose={close} />}
+      </div>
+    </FocusProvider>
   )
 }

@@ -1,6 +1,7 @@
 import { NavLink } from 'react-router'
 
 import { useCourses } from '../api/courses'
+import { MiniTimer } from '../features/focus/MiniTimer'
 import { courseColor } from '../lib/labels'
 import { useTheme } from '../lib/theme'
 import { Icon, Star } from './Icon'
@@ -53,6 +54,7 @@ export function Sidebar({ onSearch }: { onSearch: () => void }) {
       )}
 
       <div className="side-foot">
+        <MiniTimer className="desk" />
         <button className="mode" role="switch" aria-checked={dark} onClick={toggle}>
           <span><Icon name="moon" size={17} />Dunkelmodus</span>
           <i className="switch" />

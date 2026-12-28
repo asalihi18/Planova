@@ -14,6 +14,7 @@ import { useNow } from '../../lib/useNow'
 import { TaskDialog } from '../tasks/TaskDialog'
 import { daysUntil, LEVEL_LABEL } from '../learn/format'
 import { type CalItem, combine, toItems } from '../calendar/model'
+import { useStartFocus } from '../focus/useFocus'
 import { HabitsCard } from '../habits/HabitsCard'
 import { DayTimeline, type TimelineEntry } from './DayTimeline'
 
@@ -321,6 +322,7 @@ function TodoItem({ task: t, now, onToggle }: { task: Task; now: Date; onToggle:
 function NextStudy({ courses, now, blocks }: { courses: Course[] | undefined; now: Date; blocks: StudyBlock[] }) {
   const weak = useWeakTopics(1)
   const save = useSaveBlock()
+  const startFocus = useStartFocus()
   const next = blocks
     .filter((b) => b.status === 'planned' && new Date(b.ends_at) > now)
     .sort((a, b) => a.starts_at.localeCompare(b.starts_at))[0]
@@ -337,11 +339,17 @@ function NextStudy({ courses, now, blocks }: { courses: Course[] | undefined; no
           <p>{c ? next.title : 'ohne Kurs'}</p>
         </div>
         <div className="acts">
-          <button className="btn btn-primary" disabled={save.isPending}
-            onClick={() => save.mutate({ id: next.id, input: { status: 'done' } })}>
-            <Icon name="check" />Erledigt
+          <button className="btn btn-primary" onClick={() => startFocus(
+            { courseId: next.course_id, topicId: next.topic_id, blockId: next.id, title: next.title },
+            (new Date(next.ends_at).getTime() - new Date(next.starts_at).getTime()) / 60_000,
+          )}>
+            <Icon name="play" />Fokus starten
           </button>
-          <Link className="btn btn-ghost" to="/kalender">Verschieben</Link>
+          <button className="icon-btn" disabled={save.isPending} aria-label="Lernblock erledigt" title="Erledigt"
+            onClick={() => save.mutate({ id: next.id, input: { status: 'done' } })}>
+            <Icon name="check" />
+          </button>
+          <Link className="icon-btn" to={`/kalender?eintrag=${next.id}`} aria-label="Lernblock verschieben" title="Verschieben"><Icon name="cal" /></Link>
         </div>
       </section>
     )
@@ -385,7 +393,12 @@ function NextStudy({ courses, now, blocks }: { courses: Course[] | undefined; no
         <h3>{topic.title}</h3>
         <p>{topic.course.name} · {LEVEL_LABEL[topic.level]}</p>
       </div>
-      <Link className="btn btn-primary" to={`/lernen/${topic.course_id}`}>Zum Kurs<Icon name="chev-r" /></Link>
+      <div className="acts">
+        <button className="btn btn-primary" onClick={() => startFocus({ courseId: topic.course_id, topicId: topic.id, title: topic.title })}>
+          <Icon name="play" />Fokus starten
+        </button>
+        <Link className="btn btn-ghost" to={`/lernen/${topic.course_id}`}>Zum Kurs</Link>
+      </div>
     </section>
   )
 }

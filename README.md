@@ -34,4 +34,5 @@ Dann http://localhost:5173 öffnen.
 - ✅ Notizen: Editor mit Überschriften, Listen und Checklisten, automatisches Speichern, Anheften, Tags, Suche, Kurse und Verknüpfungen mit Aufgaben, Terminen, Lernblöcken und anderen Notizen
 - ✅ Suche (⌘K): Aufgaben, Termine, Notizen, Kurse und Routinen in einem Fenster, komplett mit der Tastatur bedienbar
 - ✅ Handy: Tab-Leiste unten, Menü, Dialoge als Blatt von unten, Kalender mit drei Tagen oder Monat mit Punkten
-- ⏳ Bilder in Notizen, Fokus-Timer, Profil, Uni-Kalender (.ics) importieren
+- ✅ Fokus-Timer: Pomodoro mit Pausen für Kurse, Themen, Aufgaben und Lernblöcke; Lernzeit pro Tag, Woche und Kurs
+- ⏳ Bilder in Notizen, Profil, Uni-Kalender (.ics) importieren

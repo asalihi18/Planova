@@ -1,0 +1,89 @@
+/* Fokus-Timer: Seite, kleine Anzeige auf den anderen Seiten, Lernzeit */
+
+.focus-top .back { display: none }
+.focus-cols { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(300px, 1fr); gap: 20px; align-items: start }
+.focus-side { display: flex; flex-direction: column; gap: 20px; min-width: 0 }
+.focus-hint { margin-top: 8px; line-height: 1.5 }
+
+/* ---------- Timer ---------- */
+.focus-stage { --fc: var(--accent); padding: 28px 24px 30px; display: flex; flex-direction: column; align-items: center }
+.focus-stage:is(.short, .long) { --fc: var(--cat-study) }
+
+.focus-target { display: flex; flex-direction: column; align-items: center; gap: 10px; min-height: 34px; max-width: 100% }
+.focus-target .picks { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 100% }
+.focus-target .chip { height: 34px; color: var(--text); font-weight: 600; max-width: 100% }
+.focus-linked { display: flex; align-items: center; gap: 8px; max-width: 100%; font-size: 14px }
+.focus-linked b { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.focus-linked button { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; color: var(--text-3) }
+.focus-linked button:hover { color: var(--accent); background: var(--bg-sunken) }
+
+.ring-wrap { position: relative; width: 260px; height: 260px; margin-top: 30px }
+.ring { width: 100%; height: 100%; display: block }
+.ring circle { fill: none; stroke-width: 10 }
+.ring .tr { stroke: var(--track) }
+.ring .fg { stroke: var(--fc); stroke-linecap: round; transition: stroke-dashoffset .5s linear, stroke .2s }
+.ring-c { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px }
+.ring-c .num { font-size: 54px; font-weight: 600; line-height: 1 }
+
+.pdots { display: flex; gap: 6px; justify-content: center; margin-top: 24px }
+.pdots i { width: 8px; height: 8px; border-radius: 50%; background: var(--track) }
+.pdots i.on { background: var(--accent) }
+.pdots i.now { background: transparent; box-shadow: 0 0 0 1.6px var(--accent) inset }
+
+.ctrl { display: flex; align-items: center; justify-content: center; gap: 28px; margin-top: 28px }
+.ctrl .icon-btn { width: 52px; height: 52px }
+.ctrl .icon-btn:disabled { opacity: .4 }
+.ctrl .big {
+  width: 76px; height: 76px; border-radius: 50%; background: var(--accent); color: var(--on-accent);
+  display: grid; place-items: center; box-shadow: 0 8px 20px rgba(106, 34, 51, .25); transition: background-color .15s, transform .1s;
+}
+.ctrl .big:hover { background: var(--accent-strong) }
+.ctrl .big:active { transform: scale(.97) }
+.ctrl .big:focus-visible { box-shadow: var(--focus-ring) }
+.theme-dark .ctrl .big { box-shadow: none }
+.theme-dark .ctrl .big:hover { background: var(--bx-100) }
+.ctrl .big svg.i { width: 28px; height: 28px; stroke-width: 2.4 }
+.focus-end { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; min-height: 40px; margin-top: 26px }
+
+/* ---------- Lernzeit ---------- */
+.card-h .meta b.num { font-size: 17px; color: var(--text) }
+.bar.olive > i { background: var(--cat-study) }
+.study-time .bar { margin-top: 12px }
+.sessions, .course-times { list-style: none; margin: 6px 0 0; padding: 0 }
+.sessions { max-height: 264px; overflow-y: auto }
+.sessions li { display: flex; align-items: center; gap: 12px; padding: 8px 2px 8px 0 }
+.sessions li + li { border-top: 1px solid var(--border) }
+.sessions .t { flex: 1; min-width: 0; display: flex; flex-direction: column }
+.sessions b { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.course-times li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; padding: 8px 0 }
+.course-times .t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.course-times .bar { grid-column: 1 / -1; height: 5px }
+
+/* ---------- Einstellungen ---------- */
+.focus-settings { width: min(480px, calc(100vw - 32px)) }
+.focus-settings .fgrid { padding-top: 12px }
+.focus-settings .fl { justify-content: flex-end }
+.toggles { padding: 0 24px 18px }
+.toggles .mode { width: 100%; padding: 0 2px; min-height: 46px; font-size: 14px; color: var(--text); text-align: left; gap: 16px }
+.toggles .mode + .mode { border-top: 1px solid var(--border); border-radius: 0 }
+.toggles .switch { flex: none }
+
+/* ---------- Kleine Anzeige ---------- */
+.mini-timer {
+  display: flex; align-items: center; gap: 10px; flex: none; min-width: 0; padding: 8px 8px 8px 16px;
+  border-radius: var(--r-full); background: var(--ink); color: #fff;
+}
+.theme-dark .mini-timer { background: var(--cream-50); color: var(--ink) }
+.mini-timer a { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; color: inherit; text-decoration: none; border-radius: var(--r-full) }
+.mini-timer .num { font-size: 18px; font-weight: 600 }
+.mini-timer .t { min-width: 0; display: flex; flex-direction: column; font-size: 12.5px; line-height: 1.3 }
+.mini-timer .t > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.mini-timer .t b { font-weight: 600 }
+.mini-timer .t span { opacity: .7 }
+.mini-timer button { flex: none; width: 38px; height: 38px; border-radius: 50%; background: var(--bx-700); color: #fff; display: grid; place-items: center }
+.mini-timer button svg.i { width: 16px; height: 16px; stroke-width: 2.4 }
+.mini-timer.phone { display: none }
+
+@media (max-width: 1100px) {
+  .focus-cols { grid-template-columns: minmax(0, 1fr) }
+}
