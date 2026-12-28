@@ -1,9 +1,12 @@
 """Ein- und Ausgabeformate für Profil und Konto."""
 import uuid
+from datetime import time
 from typing import Annotated
 from zoneinfo import available_timezones
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
+
+from app.schemas.habits import _clean_time
 
 Grade = Annotated[float, Field(ge=1, le=5, multiple_of=0.1)]
 
@@ -20,6 +23,9 @@ class ProfileOut(BaseModel):
     weekly_study_goal_minutes: int
     theme: str
     timezone: str
+    notify_events_minutes: int | None
+    notify_deadlines_days: int | None
+    notify_habits_at: time | None
 
 
 class ProfileUpdate(BaseModel):
@@ -33,6 +39,10 @@ class ProfileUpdate(BaseModel):
     target_grade: Grade | None = None
     weekly_study_goal_minutes: Annotated[int, Field(ge=30, le=6000)] | None = None
     timezone: str | None = None
+    # Erinnerungen; leer = aus
+    notify_events_minutes: Annotated[int, Field(ge=0, le=10_080)] | None = None
+    notify_deadlines_days: Annotated[int, Field(ge=0, le=14)] | None = None
+    notify_habits_at: time | None = None
 
     @field_validator("display_name", "ects_goal", "weekly_study_goal_minutes", "timezone")
     @classmethod
@@ -41,6 +51,8 @@ class ProfileUpdate(BaseModel):
         if value is None:
             raise ValueError("Darf nicht leer sein")
         return value
+
+    clean_time = field_validator("notify_habits_at")(_clean_time)
 
     @field_validator("study_program")
     @classmethod

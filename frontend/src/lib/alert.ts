@@ -1,4 +1,4 @@
-/** Ton und Benachrichtigung am Ende einer Phase */
+/** Ton und Benachrichtigungen des Systems, für Fokus-Timer und Erinnerungen */
 let audio: AudioContext | null = null
 
 /** Browser erlauben Ton erst nach einem Klick, deshalb beim Starten vorbereiten. */
@@ -38,13 +38,14 @@ export async function askToNotify(): Promise<boolean> {
 }
 
 /** Nur wenn die App gerade nicht zu sehen ist; sonst reicht der Hinweis in der App. */
-export function notify(title: string, body: string) {
+export function notify(title: string, body: string, tag: string, onOpen?: () => void) {
   if (!canNotify() || Notification.permission !== 'granted' || !document.hidden) return
   try {
-    const n = new Notification(title, { body, tag: 'planova-focus' })
+    const n = new Notification(title, { body, tag: `planova-${tag}` })
     n.onclick = () => {
       window.focus()
       n.close()
+      onOpen?.()
     }
   } catch {
     /* Android erlaubt das nur installierten Apps */

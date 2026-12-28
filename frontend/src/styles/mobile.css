@@ -54,6 +54,11 @@
   .focus-stage { background: none; box-shadow: none; padding: 16px 0 12px }
   .focus-target .chip { background: var(--surface) }
 
+  /* ---------- Erinnerungen ---------- */
+  .topbar .bell .n { box-shadow: 0 0 0 2px var(--bg) }
+  dialog.reminders { margin: 16px auto auto }
+  .rem-alerts { top: calc(10px + env(safe-area-inset-top)); right: 16px; left: 16px; width: auto }
+
   /* ---------- Menü ---------- */
   .m-menu .mh { padding-bottom: 8px }
   .m-menu .me { flex: 1; padding: 0; background: none; box-shadow: none }
@@ -134,6 +139,7 @@
 
 /* Sehr schmale Handys */
 @media (max-width: 360px) {
+  .topbar .brand b { display: none }
   .cal-tools { gap: 4px }
   .cal-tools .seg button { padding: 6px 7px; font-size: 12px }
   .cal-tools .icon-btn { width: 32px; height: 32px }

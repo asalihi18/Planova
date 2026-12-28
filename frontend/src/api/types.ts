@@ -137,6 +137,11 @@ export interface Profile {
   target_grade: number | null
   weekly_study_goal_minutes: number
   timezone: string
+  /** Erinnerungen; null = aus */
+  notify_events_minutes: number | null
+  notify_deadlines_days: number | null
+  /** „HH:MM:SS“ */
+  notify_habits_at: string | null
 }
 
 export type ProfileInput = Partial<Omit<Profile, 'id'>>

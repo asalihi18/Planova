@@ -114,7 +114,7 @@ export function TaskDetail({ taskId, onClose, onEdit, onToggle, onDeleted }: Pro
         <dt>Aufwand</dt>
         <dd>{effort ?? <Muted>—</Muted>}</dd>
         <dt>Erinnerung</dt>
-        <dd>{task.remind_minutes_before === null ? <Muted>Keine</Muted> : reminderLabel(task.remind_minutes_before)}</dd>
+        <dd>{task.due_at && task.remind_minutes_before !== -1 ? reminderLabel(task.remind_minutes_before) : <Muted>Keine</Muted>}</dd>
         <dt>Wiederholen</dt>
         <dd>{task.recurrence_rule ? recurrenceLabel(task.recurrence_rule) : <Muted>Nie</Muted>}</dd>
       </dl>

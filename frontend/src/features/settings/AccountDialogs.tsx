@@ -7,6 +7,7 @@ import { Field } from '../auth/AuthLayout'
 import { authMessage, isEmail, passwordOk } from '../auth/messages'
 import { PasswordInput } from '../auth/PasswordInput'
 import { forgetFocus } from '../focus/storage'
+import { forgetReminders } from '../reminders/storage'
 
 interface Props {
   email: string
@@ -154,6 +155,7 @@ export function DeleteDialog({ email, uid, onClose }: Omit<Props, 'onDone'> & { 
       return setError(err instanceof ApiError ? err.fields.email ?? err.message : 'Etwas ist schiefgelaufen.')
     }
     forgetFocus(uid)
+    forgetReminders(uid)
     const { error: stuck } = await supabase.auth.signOut({ scope: 'local' })
     // Ohne Verbindung zum Anmeldedienst bliebe die Sitzung eines gelöschten Kontos liegen
     if (stuck) Object.keys(localStorage).filter((k) => /^sb-.*-auth-token/.test(k)).forEach((k) => localStorage.removeItem(k))

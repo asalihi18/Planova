@@ -12,6 +12,8 @@ Status = Literal["open", "done", "all"]
 
 Title = Annotated[str, Field(min_length=1, max_length=200)]
 Minutes = Annotated[int, Field(ge=0, le=100_000)]
+# Minuten vorher, höchstens 4 Wochen; leer = wie in den Einstellungen, -1 = keine Erinnerung
+Reminder = Annotated[int, Field(ge=-1, le=40_320)]
 
 
 def _check_rrule(value: str | None) -> str | None:
@@ -90,7 +92,7 @@ class TaskCreate(BaseModel):
     topic_id: uuid.UUID | None = None
     effort_minutes: Minutes | None = None
     recurrence_rule: Annotated[str, Field(max_length=200)] | None = None
-    remind_minutes_before: Minutes | None = None
+    remind_minutes_before: Reminder | None = None
     subtasks: list[Title] = Field(default_factory=list, max_length=50)
 
     clean_title = field_validator("title")(_strip_title)
@@ -110,7 +112,7 @@ class TaskUpdate(BaseModel):
     effort_minutes: Minutes | None = None
     tracked_minutes: Minutes | None = None
     recurrence_rule: Annotated[str, Field(max_length=200)] | None = None
-    remind_minutes_before: Minutes | None = None
+    remind_minutes_before: Reminder | None = None
     position: int | None = None
 
     @field_validator("title", "due_all_day", "priority", "tracked_minutes", "position")

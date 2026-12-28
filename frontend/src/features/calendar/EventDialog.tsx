@@ -14,7 +14,7 @@ import { ApiError } from '../../api/client'
 import { useCourse, useCourses } from '../../api/courses'
 import { Icon } from '../../components/Icon'
 import { startOfDay } from '../../lib/dates'
-import { courseColor } from '../../lib/labels'
+import { courseColor, REMINDER_OPTIONS } from '../../lib/labels'
 import { useStartFocus } from '../focus/useFocus'
 import {
   buildRule,
@@ -69,6 +69,7 @@ function initialForm(t: DialogTarget) {
       topicId: '',
       location: '',
       description: '',
+      remind: '',
       status: 'planned' as BlockStatus,
     }
   }
@@ -94,6 +95,7 @@ function initialForm(t: DialogTarget) {
       topicId: '',
       location: e.location ?? '',
       description: e.description ?? '',
+      remind: e.remind_minutes_before?.toString() ?? '',
       status: 'planned' as BlockStatus,
     }
   }
@@ -114,6 +116,7 @@ function initialForm(t: DialogTarget) {
     topicId: b.topic_id ?? '',
     location: '',
     description: '',
+    remind: '',
     status: b.status,
   }
 }
@@ -197,6 +200,7 @@ export function EventDialog({ target, onClose, onDone }: Props) {
             location: f.location.trim() || null,
             description: f.description.trim() || null,
             recurrence_rule: buildRule(f.repeat, f.until, originalRule),
+            remind_minutes_before: f.remind ? Number(f.remind) : null,
           },
         },
         { onSuccess: () => onDone(editing ? 'Termin gespeichert' : 'Termin eingetragen'), onError },
@@ -382,7 +386,16 @@ export function EventDialog({ target, onClose, onDone }: Props) {
                   </div>
                   {errors.until && <span className="msg" role="alert"><Icon name="alert" />{errors.until}</span>}
                 </div>
-              ) : <span />}
+              ) : null}
+              <div className="fl">
+                <label htmlFor="ev-remind">Erinnerung</label>
+                <div className="box"><Icon name="bell" />
+                  <select id="ev-remind" value={f.remind} onChange={(e) => set('remind', e.target.value)}>
+                    {REMINDER_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+                  </select>
+                  <Icon name="chev-d" />
+                </div>
+              </div>
               <div className="fl span2">
                 <label htmlFor="ev-desc">Notiz</label>
                 <textarea id="ev-desc" className="box-area" rows={2} maxLength={5000} placeholder="z. B. Unterlagen mitbringen"

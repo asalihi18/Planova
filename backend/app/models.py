@@ -79,6 +79,14 @@ class Profile(TimestampMixin, Base):
     notify_habits_at: Mapped[time | None] = mapped_column(Time)
 
 
+class ReminderState(Base):
+    """Bis wann die Erinnerungen in der Glocke schon angesehen sind (gilt auf allen Geräten)."""
+    __tablename__ = "reminder_state"
+
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("auth.users.id", ondelete="CASCADE"), primary_key=True)
+    seen_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
 # ---------- Lernen ----------
 
 class Course(IdMixin, OwnedMixin, TimestampMixin, Base):

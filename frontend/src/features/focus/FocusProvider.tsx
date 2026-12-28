@@ -4,7 +4,7 @@ import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } fro
 import { ApiError } from '../../api/client'
 import { STUDY_TIME_KEY, saveStretch } from '../../api/focus'
 import { keys } from '../../api/queries'
-import { chime, notify, prepareSound } from './alert'
+import { chime, notify, prepareSound } from '../../lib/alert'
 import { focusStorage } from './storage'
 import * as T from './timer'
 import { FocusContext, type FocusState, useRemaining } from './useFocus'
@@ -113,7 +113,7 @@ export function FocusProvider({ uid, children }: { uid: string; children: ReactN
         : { title: 'Fokus geschafft', body: `${s[after.phase]} Minuten Pause.` }
     setToast(`${text.title}. ${text.body}`)
     if (s.sound) chime(after.phase !== 'focus')
-    if (s.notify) notify(text.title, text.body)
+    if (s.notify) notify(text.title, text.body, 'focus')
   }, [store, apply])
 
   useEffect(() => {

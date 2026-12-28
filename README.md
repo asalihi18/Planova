@@ -36,4 +36,5 @@ Dann http://localhost:5173 öffnen.
 - ✅ Handy: Tab-Leiste unten, Menü, Dialoge als Blatt von unten, Kalender mit drei Tagen oder Monat mit Punkten
 - ✅ Fokus-Timer: Pomodoro mit Pausen für Kurse, Themen, Aufgaben und Lernblöcke; Lernzeit pro Tag, Woche und Kurs
 - ✅ Profil und Einstellungen: Studium und Ziele, Design, Zeitzone, E-Mail und Passwort ändern, Daten herunterladen, Konto löschen
-- ⏳ Bilder in Notizen, Erinnerungen, Uni-Kalender (.ics) importieren
+- ✅ Erinnerungen: Glocke mit Terminen, Lernblöcken, Fristen und Routinen, Hinweise in der App und als Mitteilung, einstellbar
+- ⏳ Bilder in Notizen, Uni-Kalender (.ics) importieren

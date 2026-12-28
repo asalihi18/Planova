@@ -1,7 +1,7 @@
 import { type FormEvent, useEffect, useRef, useState } from 'react'
 
 import { Icon } from '../../components/Icon'
-import { askToNotify, canNotify, chime } from './alert'
+import { askToNotify, canNotify, chime } from '../../lib/alert'
 import type { FocusSettings } from './timer'
 import { useFocus } from './useFocus'
 

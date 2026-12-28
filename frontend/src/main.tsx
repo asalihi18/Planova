@@ -14,14 +14,16 @@ import './styles/notes.css'
 import './styles/search.css'
 import './styles/focus.css'
 import './styles/settings.css'
+import './styles/reminders.css'
 import './styles/mobile.css'
 
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { MutationCache, QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router'
 
 import { ApiError } from './api/client'
+import { REMINDERS_KEY } from './api/reminders'
 import { AuthProvider } from './auth/AuthProvider'
 import { GuestOnly, RequireAuth } from './auth/RequireAuth'
 import { AppLayout } from './components/AppLayout'
@@ -43,6 +45,10 @@ import { TodayPage } from './features/today/TodayPage'
 import { supabaseConfigured } from './lib/supabase'
 
 const queryClient = new QueryClient({
+  // Erinnerungen hängen an fast allem (Aufgaben, Termine, Routinen, Einstellungen): nach jeder Änderung neu laden
+  mutationCache: new MutationCache({
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: REMINDERS_KEY }),
+  }),
   defaultOptions: {
     queries: {
       staleTime: 30_000,

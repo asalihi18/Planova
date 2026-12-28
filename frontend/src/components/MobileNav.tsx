@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink } from 'react-router'
 
 import { useTheme } from '../lib/theme'
+import { BellButton } from './BellButton'
 import { Icon, Star } from './Icon'
 import { NAV, SETTINGS } from './nav'
 import { useAccount, useBadges } from './useShell'
@@ -9,14 +10,15 @@ import { useAccount, useBadges } from './useShell'
 /** Fünf Tabs haben Platz; Notizen stehen oben in der Leiste und im Menü. */
 const TABS = NAV.filter((n) => n.to !== '/notizen')
 
-/** Handy: Leiste oben mit Notizen, Suche und Profil */
-export function TopBar({ onSearch }: { onSearch: () => void }) {
+/** Handy: Leiste oben mit Notizen, Erinnerungen, Suche und Profil */
+export function TopBar({ onSearch, unread, onReminders }: { onSearch: () => void; unread: number; onReminders: () => void }) {
   const [menu, setMenu] = useState(false)
   const { initial } = useAccount()
   return (
     <header className="topbar">
       <Link className="brand" to="/heute" aria-label="Planova, zur Startseite"><Star /><b>PLANOVA</b></Link>
       <NavLink to="/notizen" className={({ isActive }) => `icon-btn${isActive ? ' on' : ''}`} aria-label="Notizen"><Icon name="notes" /></NavLink>
+      <BellButton unread={unread} onClick={onReminders} />
       <button className="icon-btn" onClick={onSearch} aria-label="Suchen" aria-haspopup="dialog"><Icon name="search" /></button>
       <button className="avatar" onClick={() => setMenu(true)} aria-label="Menü" aria-haspopup="dialog">{initial}</button>
       {menu && <Menu onClose={() => setMenu(false)} />}

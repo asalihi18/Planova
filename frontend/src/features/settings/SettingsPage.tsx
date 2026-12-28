@@ -1,10 +1,10 @@
-import { type ReactNode, useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 
 import { download } from '../../api/client'
 import { useMe, useUpdateMe } from '../../api/queries'
 import { useAuth } from '../../auth/useAuth'
-import { Icon, type IconName } from '../../components/Icon'
+import { Icon } from '../../components/Icon'
 import { setTheme, type Theme, useTheme } from '../../lib/theme'
 import { dayKey } from '../calendar/model'
 import { SettingsDialog } from '../focus/SettingsDialog'
@@ -12,6 +12,8 @@ import { useFocus } from '../focus/useFocus'
 import { DeleteDialog, EmailDialog, PasswordDialog } from './AccountDialogs'
 import { GOALS, PERSON } from './fields'
 import { ProfileCard } from './ProfileCard'
+import { ReminderSection } from './ReminderSection'
+import { Row, Section } from './Row'
 
 const THEMES: { value: Theme; label: string }[] = [
   { value: 'light', label: 'Hell' },
@@ -100,6 +102,8 @@ export function SettingsPage() {
             {me.data && <TimezoneRow zone={me.data.timezone} onSaved={() => setToast('Zeitzone gespeichert')} />}
           </Section>
 
+          {me.data && <ReminderSection profile={me.data} uid={user?.id ?? ''} onSaved={() => setToast('Erinnerungen gespeichert')} />}
+
           <Section title="Konto">
             <Row icon="mail" label="E-Mail" sub={user?.new_email ? `${email} · ${user.new_email} noch nicht bestätigt` : email}>
               <button className="btn btn-ghost" onClick={() => setOpen('email')} aria-label="E-Mail ändern">Ändern</button>
@@ -135,25 +139,6 @@ export function SettingsPage() {
       {open === 'delete' && user && <DeleteDialog email={email} uid={user.id} onClose={close} />}
       {toast && <div className="toast" role="status">{toast}</div>}
     </main>
-  )
-}
-
-function Section({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section className="card pad set-rows" aria-label={title}>
-      <h2 className="h-card">{title}</h2>
-      {children}
-    </section>
-  )
-}
-
-function Row({ icon, label, sub, children }: { icon: IconName; label: string; sub?: string; children: ReactNode }) {
-  return (
-    <div className="set-row">
-      <Icon name={icon} />
-      <div className="t"><b>{label}</b>{sub && <span className="meta">{sub}</span>}</div>
-      <div className="acts">{children}</div>
-    </div>
   )
 }
 

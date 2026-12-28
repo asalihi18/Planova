@@ -26,12 +26,15 @@ class CalendarService:
     def __init__(self, repo: CalendarRepository, now: datetime):
         self.repo = repo
         self.now = now
+        self._zone: ZoneInfo | None = None
 
     def _tz(self) -> ZoneInfo:
-        try:
-            return ZoneInfo(self.repo.timezone() or DEFAULT_TZ)
-        except (ZoneInfoNotFoundError, ValueError):
-            return ZoneInfo(DEFAULT_TZ)
+        if self._zone is None:
+            try:
+                self._zone = ZoneInfo(self.repo.timezone() or DEFAULT_TZ)
+            except (ZoneInfoNotFoundError, ValueError):
+                self._zone = ZoneInfo(DEFAULT_TZ)
+        return self._zone
 
     # ---------- Zeitraum ----------
 

@@ -143,12 +143,28 @@ Aufbau: `routers/` (HTTP) → `services/` (Logik) → `repositories/` (Datenbank
 - Doppelt gesendete Strecken (gleicher `started_at`) werden nur einmal gespeichert, die App darf also gefahrlos wiederholen.
 - Eine Strecke dauert höchstens 3 Stunden. Zeit für eine Aufgabe zählt auch in `tracked_minutes` der Aufgabe.
 
+## Erinnerungen-API
+
+| Methode | Pfad | Zweck |
+|---|---|---|
+| GET | `/reminders` | Fällige Erinnerungen und die der nächsten 24 Stunden, dazu `seen_at` |
+| PUT | `/reminders/seen` | Alle bisherigen als gesehen markieren (gilt auf allen Geräten) |
+
+Erinnerungen werden nicht gespeichert, sondern bei jeder Abfrage berechnet. Erledigtes und Vergangenes verschwindet
+darum von selbst. Gespeichert ist nur in `reminder_state`, bis wann alles gesehen wurde.
+
+- Vorgaben im Profil (`PATCH /me`, leer = aus): `notify_events_minutes` (Termine und Lernblöcke), `notify_deadlines_days`, `notify_habits_at`
+- Eigene Erinnerung an Aufgabe oder Termin: `remind_minutes_before`; leer = Vorgabe, `-1` = keine
+- Fristen erinnern um 9:00 am eingestellten Tag, ganztägige Termine um 9:00
+- Verpasste Fristen bleiben 7 Tage in der Liste
+- Routinen mit eigener Uhrzeit erinnern einzeln, die übrigen gesammelt zu `notify_habits_at`
+
 ## Konto-API
 
 | Methode | Pfad | Zweck |
 |---|---|---|
 | GET | `/me` | Eigenes Profil |
-| PATCH | `/me` | Profil ändern (nur mitgeschickte Felder): Name, Studiengang, Semester, ECTS, Ziel-Schnitt, Wochenziel, Zeitzone |
+| PATCH | `/me` | Profil ändern (nur mitgeschickte Felder): Name, Studiengang, Semester, ECTS, Ziel-Schnitt, Wochenziel, Zeitzone, Erinnerungen |
 | GET | `/me/export?format=json` | Alle eigenen Daten; `csv` liefert ein ZIP mit einer Datei je Tabelle |
 | POST | `/me/delete` | Konto endgültig löschen; `email` muss zur Bestätigung stimmen |
 
@@ -190,6 +206,7 @@ nach etwa einer Woche ohne Nutzung): im Supabase-Dashboard öffnen und wiederher
 | Kalender | `events`, `study_blocks`, `calendar_sources` (.ics-Import) |
 | Notizen | `notes` (mit Volltextsuche), `tags`, `note_tags`, `note_links` |
 | Routinen | `habits`, `habit_logs` |
+| Erinnerungen | `reminder_state` (bis wann alles gesehen wurde) |
 
 Alle Tabellen haben `user_id` → `auth.users`. Wird ein Konto gelöscht, verschwinden auch alle Daten.
 Row Level Security ist überall aktiv; ohne Policies ist die öffentliche Supabase-API dadurch gesperrt.

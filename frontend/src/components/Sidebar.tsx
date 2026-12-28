@@ -4,11 +4,12 @@ import { useCourses } from '../api/courses'
 import { MiniTimer } from '../features/focus/MiniTimer'
 import { courseColor } from '../lib/labels'
 import { useTheme } from '../lib/theme'
+import { BellButton } from './BellButton'
 import { Icon, Star } from './Icon'
 import { NAV, SETTINGS } from './nav'
 import { useAccount, useBadges } from './useShell'
 
-export function Sidebar({ onSearch }: { onSearch: () => void }) {
+export function Sidebar({ onSearch, unread, onReminders }: { onSearch: () => void; unread: number; onReminders: () => void }) {
   const { data: courses } = useCourses()
   const badges = useBadges()
   const { name, initial, sub, signOut } = useAccount()
@@ -19,6 +20,7 @@ export function Sidebar({ onSearch }: { onSearch: () => void }) {
       <div className="brand">
         <Star />
         <b>PLANOVA</b>
+        <BellButton unread={unread} onClick={onReminders} />
       </div>
 
       <button className="side-search" onClick={onSearch} aria-haspopup="dialog" aria-keyshortcuts="Meta+K Control+K">

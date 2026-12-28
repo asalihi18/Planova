@@ -62,6 +62,7 @@ export interface EventInput {
   all_day: boolean
   course_id: string | null
   recurrence_rule: string | null
+  remind_minutes_before: number | null
 }
 
 export interface BlockInput {

@@ -5,13 +5,12 @@ from typing import Annotated, Literal
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator, model_validator
 
-from app.schemas.tasks import Priority, _check_rrule, _strip_title
+from app.schemas.tasks import Priority, Reminder, _check_rrule, _strip_title
 
 Category = Literal["lecture", "appointment", "private"]
 BlockStatus = Literal["planned", "done", "skipped"]
 Title = Annotated[str, Field(min_length=1, max_length=200)]
 Place = Annotated[str, Field(max_length=200)]
-Reminder = Annotated[int, Field(ge=0, le=40_320)]          # höchstens 4 Wochen vorher
 Pomodoros = Annotated[int, Field(ge=1, le=16)]
 
 

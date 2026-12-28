@@ -36,7 +36,7 @@ weiterhin zu `localhost` und funktionieren am Handy nicht.
 src/
   main.tsx              Router, Query-Client, Schriften und Styles
   styles/               tokens.css (Farben aus dem Design, hell/dunkel), base.css, layout.css, je Bereich eine Datei, mobile.css (Handy, wird zuletzt geladen)
-  api/                  client.ts (fetch + Fehler), types.ts, queries.ts (Aufgaben, Profil), courses.ts (Kurse, Themen), calendar.ts, habits.ts, notes.ts (mit automatischem Speichern), search.ts, focus.ts
+  api/                  client.ts (fetch + Fehler), types.ts, queries.ts (Aufgaben, Profil), courses.ts (Kurse, Themen), calendar.ts, habits.ts, notes.ts (mit automatischem Speichern), search.ts, focus.ts, reminders.ts
   auth/                 Sitzung (AuthProvider, useAuth) und Schutz der Seiten
   components/           Seitenleiste, Handy-Navigation (Leiste oben, Tabs unten, Menü), Icons, Platzhalter
   features/auth/        Anmelden, Registrieren, Passwort vergessen/neu, Datenschutz
@@ -48,7 +48,8 @@ src/
   features/notes/       Notizen: Liste, Editor (Tiptap, gespeichert als Markdown), Tags, Verknüpfungen
   features/focus/       Fokus-Timer: timer.ts (Regeln), FocusProvider (läuft in der ganzen App), Seite, kleine Anzeige, Lernzeit
   features/search/      Suchfenster (⌘K) über alle Bereiche
-  features/settings/    Einstellungen: Profil und Ziele, Design, Zeitzone, Konto, Export
+  features/reminders/   Erinnerungen: Glocke mit Liste, Hinweise beim Fälligwerden
+  features/settings/    Einstellungen: Profil und Ziele, Design, Zeitzone, Erinnerungen, Konto, Export
   lib/                  Datumsformate, Beschriftungen, Dunkelmodus
 ```
 
@@ -69,6 +70,7 @@ Sonst führen die Links aus Bestätigungs- und Passwort-Mails ins Leere.
 - **N** legt etwas Neues an (Aufgabe, im Kalender einen Termin, bei Routinen eine Routine, bei Notizen eine Notiz), **Esc** schließt Dialog oder Detail-Panel, **⌘K** (Windows: Strg+K) öffnet die Suche, dort wählen **↑ ↓** und **Enter** einen Treffer.
 - **Fokus-Timer:** „Fokus starten“ gibt es bei Lernblöcken, Kursen, Themen und Aufgaben. Auf der Seite startet und hält die **Leertaste** an. Der Timer läuft beim Wechseln der Seite und nach dem Neuladen weiter; Strecken unter einer Minute werden nicht gespeichert. Ohne Verbindung wartet die Lernzeit im Browser und wird später gesendet.
 - Filter stehen in der Adresse (`/aufgaben?ansicht=heute&kurs=…`) und lassen sich als Lesezeichen speichern.
+- **Erinnerungen** stehen in der Glocke oben. Hinweise und Mitteilungen kommen nur, solange Planova in einem Tab offen ist.
 - **Einstellungen** öffnet ein Klick auf den eigenen Namen unten links (am Handy: Menü oben rechts).
 - Das Design (Hell, Dunkel, Auto) gilt pro Gerät; „Auto“ folgt dem System.
 - Schriften (Inter Tight, Playfair Display) werden mitgeliefert, nicht von Google geladen.

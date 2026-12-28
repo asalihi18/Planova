@@ -1,0 +1,42 @@
+/* Glocke, Liste der Erinnerungen und Hinweise */
+
+.bell { position: relative }
+.brand .bell { width: 36px; height: 36px; margin: -6px -8px -6px auto; background: none; box-shadow: none }
+.brand .bell:hover { background: var(--surface) }
+.bell .n {
+  position: absolute; top: -1px; right: -1px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px;
+  display: grid; place-items: center; font-size: 10.5px; font-weight: 700; line-height: 1;
+  background: var(--accent); color: var(--on-accent); box-shadow: 0 0 0 2px var(--bg-sunken);
+}
+
+/* Am Computer neben der Glocke, am Handy ein Blatt von unten (mobile.css) */
+dialog.reminders { width: min(400px, calc(100vw - 32px)); margin: 16px auto auto 256px; max-height: calc(100vh - 32px) }
+.rem-body { padding: 6px 24px 10px; display: flex; flex-direction: column; gap: 6px }
+.rem-body ul { list-style: none; margin: 0; padding: 0 }
+.rem-body li { display: flex; align-items: center; gap: 10px; min-height: 60px }
+.rem-body li + li { border-top: 1px solid var(--border) }
+.rem-body li a { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 9px 0; color: inherit; text-decoration: none; border-radius: var(--r-sm) }
+.rem-body li a:hover b { color: var(--accent) }
+.rem-body .t { min-width: 0; display: flex; flex-direction: column; gap: 1px }
+.rem-body .t b { font-weight: 600; overflow-wrap: anywhere }
+.rem-body .t b .dot { background: var(--accent); margin-left: 7px; vertical-align: 1px }
+.rem-body .ic { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; flex: none; background: var(--bg-sunken); color: var(--text-2) }
+.rem-body h3 { margin-top: 14px }
+.rem-empty { display: flex; align-items: center; gap: 10px; padding: 14px 0; color: var(--text-2) }
+.rem-foot { padding: 12px 24px calc(16px + env(safe-area-inset-bottom)); border-top: 1px solid var(--border) }
+
+.rem-alerts { position: fixed; top: 20px; right: 20px; z-index: 60; display: flex; flex-direction: column; gap: 10px; width: min(360px, calc(100vw - 32px)) }
+.rem-alert {
+  display: flex; align-items: center; gap: 6px; padding: 6px 8px 6px 16px; border-radius: 16px;
+  background: var(--ink); color: #fff; box-shadow: var(--shadow-3); animation: rem-in .22s ease-out;
+}
+.theme-dark .rem-alert { background: var(--cream-50); color: var(--ink) }
+.rem-alert a { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 8px 0; color: inherit; text-decoration: none; border-radius: 8px }
+.rem-alert .t { min-width: 0; display: flex; flex-direction: column; font-size: 13px; line-height: 1.35 }
+.rem-alert .t b { font-size: 14px; font-weight: 600; overflow-wrap: anywhere }
+.rem-alert .t span { opacity: .75 }
+.rem-alert button { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; flex: none; opacity: .75 }
+.rem-alert button:hover { opacity: 1 }
+@keyframes rem-in { from { opacity: 0; transform: translateY(-8px) } }
+
+.set-row .mode { padding: 4px }
